@@ -10,7 +10,8 @@ import shutil
 import tempfile
 
 from .project import _reject_duplicate_keys, _reject_nonfinite
-from typing import Callable, get_args, get_origin, get_type_hints
+from types import UnionType
+from typing import Callable, Union, get_args, get_origin, get_type_hints
 
 
 _BUILTINS = {
@@ -40,12 +41,33 @@ def _operation(name, extensions):
     return getattr(importlib.import_module("." + module, __package__), fn)
 
 
+def _schema(annotation):
+    simple = {str: "string", int: "integer", float: "number", bool: "boolean", type(None): "null"}
+    if annotation in simple:
+        return {"type": simple[annotation]}
+    if annotation is Path:
+        return {"type": "string", "description": "Local filesystem path"}
+    origin, args = get_origin(annotation), get_args(annotation)
+    if origin in (UnionType, Union):
+        return {"anyOf": [_schema(t) for t in args]}
+    if origin is tuple and args and Ellipsis not in args:
+        return {"type": "array", "prefixItems": [_schema(t) for t in args],
+                "minItems": len(args), "maxItems": len(args)}
+    if (origin or annotation) in (tuple, list):
+        return {"type": "array", "items": _schema(args[0]) if args else {}}
+    if (origin or annotation) is dict:
+        return {"type": "object", "additionalProperties": _schema(args[1]) if args else True}
+    return {}
+
+
 def operations() -> dict:
     """Discover operation names, Python argument names, types, defaults and required fields."""
     result = {}
     for name in _BUILTINS:
         fn = _operation(name, None)
         args = {}
+        properties = {}
+        hints = get_type_hints(fn)
         for key, param in inspect.signature(fn).parameters.items():
             if key == "output":
                 continue
@@ -55,7 +77,11 @@ def operations() -> dict:
             if not entry["required"]:
                 entry["default"] = param.default
             args[key] = entry
-        result[name] = {"args": args}
+            properties[key] = _schema(hints.get(key))
+            if not entry["required"]:
+                properties[key]["default"] = param.default
+        result[name] = {"args": args, "schema": {"type": "object", "properties": properties,
+                        "required": [k for k, v in args.items() if v["required"]], "additionalProperties": False}}
     return result
 
 

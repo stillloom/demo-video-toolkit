@@ -1,0 +1,33 @@
+WEBVTT
+
+00:00.000 --> 00:02.200
+Stillloom Video. Your agent edits video.
+
+00:02.200 --> 00:05.000
+A camera zooms to a click, then reveals its result.
+
+00:05.000 --> 00:08.200
+On the left, the raw recording.
+On the right, the agent's edit.
+
+00:08.200 --> 00:10.300
+The cursor clicks Enable summary.
+
+00:10.300 --> 00:13.000
+The spotlight follows the confirmation across the page.
+
+00:13.000 --> 00:16.200
+The next scene starts with an empty canvas.
+
+00:16.200 --> 00:19.500
+A Python function draws the moving waves frame by frame.
+
+00:19.500 --> 00:22.400
+The same edit plays wide, square and vertical.
+
+00:22.400 --> 00:25.500
+Each camera keeps the result in view.
+
+00:25.500 --> 00:30.000
+Stillloom Video. Open source and local.
+github.com/stillloom/demo-video-toolkit

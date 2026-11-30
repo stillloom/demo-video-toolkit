@@ -1,6 +1,7 @@
 """Stream a user-defined frame function to a movie, or inspect one lossless frame."""
 
 from collections.abc import Callable, Mapping
+from contextlib import ExitStack
 from fractions import Fraction
 import json
 import math
@@ -156,23 +157,41 @@ def render_frames(frame: Frame, output: Path, *, width: int, height: int, fps, d
             "frames": total, "duration": float(total / rate), "has_audio": audio is not None}
 
 
-def render_program(program: Path, output: Path, at: float | None = None, *, audio: Path | None = None) -> dict:
-    """Execute an explicitly supplied local Python authoring program with VIDEO and frame."""
+def render_program(program: Path, output: Path, at: float | None = None, *, audio: Path | None = None,
+                   params: dict | None = None) -> dict:
+    """Render a trusted Python program. A build(params) factory may own resources with a context manager."""
     program = Path(program).resolve(strict=True)
     if output.exists() and output.samefile(program):
         raise ValueError("output cannot overwrite the program")
+    if params is not None and not isinstance(params, dict):
+        raise ValueError("program params must be a JSON object")
     sys.path.insert(0, str(program.parent))
     try:
-        namespace = runpy.run_path(str(program))
-        config, frame = namespace.get("VIDEO"), namespace.get("frame")
-        if not isinstance(config, dict) or not callable(frame):
-            raise ValueError("a video program must define VIDEO and frame(index, seconds)")
-        config = config.copy()
-        if audio is not None:
-            config["audio"] = audio.resolve(strict=True)
-        elif config.get("audio"):
-            config["audio"] = program.parent / config["audio"]
-        return render_frames(frame, output, at=at, **config)
+        with ExitStack() as resources:
+            namespace = runpy.run_path(str(program))
+            build = namespace.get("build")
+            if callable(build):
+                result = build({} if params is None else params)
+                managed = hasattr(result, "__enter__") and hasattr(result, "__exit__")
+                if managed:
+                    result = resources.enter_context(result)
+                if not isinstance(result, (list, tuple)) or len(result) != 2:
+                    raise ValueError("build(params) must return or yield (VIDEO, frame)")
+                config, frame = result
+                if not managed and callable(getattr(frame, "close", None)):
+                    resources.callback(frame.close)
+            else:
+                if params:
+                    raise ValueError("parameterized programs must define build(params)")
+                config, frame = namespace.get("VIDEO"), namespace.get("frame")
+            if not isinstance(config, dict) or not callable(frame):
+                raise ValueError("a video program must supply VIDEO and frame(index, seconds)")
+            config = config.copy()
+            if audio is not None:
+                config["audio"] = audio.resolve(strict=True)
+            elif config.get("audio"):
+                config["audio"] = program.parent / config["audio"]
+            return render_frames(frame, output, at=at, **config)
     finally:
         sys.path.remove(str(program.parent))
 

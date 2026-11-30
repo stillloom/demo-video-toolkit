@@ -167,3 +167,5 @@ For design feedback, render a PNG at the timestamp where the viewer should under
 Use `compose_frame(project, at)` for an inline PNG from the general JSON compositor. It samples the same clock and callback as `compose`.
 
 For several delivery sizes, call `profiles`, then `deliver` on a finished master. Pass the optional `sources` mapping to use a separately directed movie for selected destinations. The `adapt` tool produces editable layer layouts and `safe_area` returns the inspected frame as an inline PNG. [Social delivery guide](social.md)
+
+Use `operations` to discover editing functions, `save_document(kind="recipe")` to write their connections, and `plan_recipe` to inspect dependencies. `run_recipe` executes the workflow, optionally stopping at a named output with `until`. A `program` step can call an authored Python factory with custom parameters. [Recipe reference](recipes.md)

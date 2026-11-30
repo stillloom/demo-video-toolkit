@@ -53,6 +53,28 @@ class FramesTest(unittest.TestCase):
         np.testing.assert_allclose(np.frombuffer(raw, np.uint8).reshape(64, 96, 3)[32, 40],
                                    [20, 70, 200], atol=5)
 
+    def test_parameterized_program_closes_resources_after_success_and_failure(self):
+        from stillloom_video.frames import render_program
+        program = self.root / "scene.py"
+        marker = self.root / "closed"
+        program.write_text(
+            "from contextlib import contextmanager\nfrom pathlib import Path\nfrom PIL import Image\n"
+            "@contextmanager\ndef build(params):\n"
+            "    try:\n"
+            "        yield dict(width=64, height=64, duration=1, fps=10), "
+            "lambda i,t: Image.new('RGB', (64,64), params['color'])\n"
+            "    finally:\n        Path(params['marker']).touch()\n"
+        )
+        out = self.root / "custom.png"
+        render_program(program, out, at=0, params={"color": "#103090", "marker": str(marker)})
+        with Image.open(out) as im:
+            self.assertEqual(im.getpixel((12, 12)), (16, 48, 144, 255))
+        self.assertTrue(marker.exists())
+        marker.unlink()
+        with self.assertRaises(ValueError):
+            render_program(program, out, at=0, params={"color": "invalid color", "marker": str(marker)})
+        self.assertTrue(marker.exists())
+
     def test_bad_frame_preserves_existing_output(self):
         out = self.root / "previous.mp4"
         out.write_bytes(b"previous")

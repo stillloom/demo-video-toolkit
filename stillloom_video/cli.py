@@ -172,6 +172,8 @@ def parser():
         sub.add_argument("input", type=Path)
         sub.add_argument("-o", "--output", type=Path, required=True)
         sub.add_argument("--audio", type=Path, help="Use this soundtrack for this render")
+        if name == "program":
+            sub.add_argument("--params", type=Path, help="JSON object passed to the Python build(params) factory")
         sub.add_argument("--at", type=float, help="Render one PNG at this time in seconds")
     web = commands.add_parser("html", help="Render a local HTML/CSS/JavaScript scene in Chromium")
     web.add_argument("input", type=Path)
@@ -266,7 +268,8 @@ def run(args):
         return new_scene(args.template, args.output)
     if args.command == "program":
         from .frames import render_program
-        return render_program(args.input, args.output, args.at, audio=args.audio)
+        params = json.loads(args.params.read_text("utf-8")) if args.params else None
+        return render_program(args.input, args.output, args.at, audio=args.audio, params=params)
     if args.command == "compose":
         from .frames import compose
         return compose(args.input, args.output, args.at, audio=args.audio)

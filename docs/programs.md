@@ -51,3 +51,19 @@ subtitle_y = interpolate(seconds, [0, .35, 2.5], [490, 450, 450])
 Check a frame at the start, the first interior hold, the reveal and the end. For a small moving target, inspect the frame at the actual click and the first frame showing the outcome. Use these checks to choose type size, easing and pacing for the content.
 
 To use a generated soundtrack without editing the program, pass `--audio score.wav` to `program`, `html` or `compose`. For a complete example that assembles clips from all three interfaces, use the installed examples directory returned by `stillloom-video guide` and run `python make_reel.py -o reel.mp4` there.
+
+## Reuse the same program with new parameters
+
+A scene can define `build(params)` instead of module-level `VIDEO` and `frame`. Return a pair containing the encoder settings and a frame callback. A context manager may yield the pair to keep a decoder, model or other resource open for the render and close it even after an error.
+
+```python
+from PIL import Image
+
+def build(params):
+    width, height = params.get("size", [1920, 1080])
+    color = params.get("color", "#151c23")
+    settings = {"width": width, "height": height, "fps": 30, "duration": 2}
+    return settings, lambda index, seconds: Image.new("RGB", (width, height), color)
+```
+
+Run `stillloom-video program scene.py --params look.json -o movie.mp4`. In a recipe, set `args.params` directly. A parameter can reference a file from an earlier editing step.

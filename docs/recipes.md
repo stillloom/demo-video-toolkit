@@ -28,7 +28,7 @@ stillloom-video recipe review.json --bind source=my-recording.mp4 -o review
 
 Within arguments use `{"ref":"input_or_step"}` wherever another operation accepts a file. Use `{"ref":"browser_take","file":"project.json"}` for a member of an output directory. References work inside lists and dictionaries, including the list of clips to join and the per-profile sources for a delivery. Names may use letters, digits, underscores and hyphens and must start with a letter. Steps can reference earlier steps and declared inputs.
 
-`operations` lists argument names, types, required fields and defaults. Pass ordinary JSON values under `args`. For example, the `export` operation accepts a subject's normalized `focus`, a `profile`, `fit`, an optional `fps` and other delivery settings. The `out` field supplies the function's output argument. A successful run publishes a new directory with the artifacts and `manifest.json`. A failed run discards its staging directory.
+`operations` lists argument names, types, required fields, defaults and the JSON Schema for each operation after file references are resolved. Pass ordinary JSON values under `args`. For example, the `export` operation accepts a subject's normalized `focus`, a `profile`, `fit`, an optional `fps` and other delivery settings. The `out` field supplies the function's output argument. A successful run publishes a new directory with the artifacts and `manifest.json`. A failed run discards its staging directory.
 
 ## Bring your own operation
 
