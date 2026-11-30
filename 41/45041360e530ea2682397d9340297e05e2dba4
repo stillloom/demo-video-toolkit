@@ -1,0 +1,21 @@
+stillloom_video/media.py
+  s_5e4bc09486ed9b::t_e0496ce6270a36 500
+  s_5e4bc09486ed9b::t_f6e72e6fbbb307 657
+  s_5e4bc09486ed9b::t_548735ef243924 621
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "4145041360e530ea2682397d9340297e05e2dba4",
+  "prompts": {},
+  "sessions": {
+    "s_5e4bc09486ed9b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-8d216fea-d9c6-4ebc-9a6b-dc7a0b246810",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
