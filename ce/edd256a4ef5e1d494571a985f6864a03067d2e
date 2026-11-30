@@ -1,0 +1,112 @@
+tests/test_delivery.py
+  s_e22392deba8098::t_58959a27d1fd31 1-41,59-67
+  s_e22392deba8098::t_83b0c612e06a1b 42-58
+stillloom_video/layout.py
+  s_e22392deba8098::t_75dd63e51a0625 8,38-44
+  s_e22392deba8098::t_83b0c612e06a1b 65
+  s_e22392deba8098::t_b9ffb397731992 55-58
+docs/social.md
+  s_e22392deba8098::t_9a39de97939927 29-35
+  s_e22392deba8098::t_77ddd3aa495aba 38-42,52
+  s_e22392deba8098::t_ebae9dbbc77bd6 1-28,36-37,43-51,53-60
+stillloom_video/delivery.py
+  s_e22392deba8098::t_9a39de97939927 14-15,23-26,39-42,45,47-48
+  s_e22392deba8098::t_fa924889123216 1-13,16-22,27-38,43-44,46,49-57
+docs/agents.md
+  s_e22392deba8098::t_58959a27d1fd31 93-100
+  s_e22392deba8098::t_e03661965db261 168-169
+stillloom_video/artboard.py
+  s_e4f3cdb3107edb::t_bebfa9ad3eb896 1-300,302,304-305,307,309-632
+  s_e4f3cdb3107edb::t_3d991743af4535 301,303,306,308
+tests/test_artboard.py
+  s_e4f3cdb3107edb::t_44c13b9502a6e9 1-796
+stillloom_video/cli.py
+  s_e22392deba8098::t_75dd63e51a0625 12,21,64-65,73-77,80-88,103-105,182,189,198-202,209,211-213,277-278,312
+  s_e22392deba8098::t_58959a27d1fd31 66-72,195-197
+  s_e22392deba8098::t_9a39de97939927 78-79,203-208,210
+tests/test_social_export.py
+  s_ffd17a8d28d7b3::t_c2fbf99b252cf2 1-83,90-470
+  s_ffd17a8d28d7b3::t_4aed821a300c0b 84-89
+stillloom_video/profiles.py
+  s_e22392deba8098::t_fa924889123216 1-51
+examples/signal-vertical.overrides.json
+  s_e22392deba8098::t_58959a27d1fd31 1-7
+pyproject.toml
+  s_e22392deba8098::t_1d18e6f6fd0efb 31
+stillloom_video/mcp_server.py
+  s_e22392deba8098::t_75dd63e51a0625 275-276,282-291
+  s_e22392deba8098::t_58959a27d1fd31 277-281
+.claude-plugin/marketplace.json
+  s_d08b9b202b93ac::t_09405a571be015 10
+stillloom_video/export.py
+  s_ffd17a8d28d7b3::t_ff9aad81416d5a 76-106,1019
+  s_ffd17a8d28d7b3::t_751788cd5c5060 184-215,220,222-225,1023
+  s_ffd17a8d28d7b3::t_3049294c04c61a 995-1001
+  s_ffd17a8d28d7b3::t_853781ceb3f7c5 10,28,32-36
+  s_ffd17a8d28d7b3::t_3ac37853c0ddf4 292-297,302-308,332,988-989,991-993
+  s_ffd17a8d28d7b3::t_39f920a61caf9c 406,419-428,1017,1043
+  s_e22392deba8098::t_a08794598f26f3 216-219,221,990,1012-1016,1018,1020-1022,1024-1042,1044-1045
+README.md
+  s_e22392deba8098::t_ebae9dbbc77bd6 30-36
+  s_e22392deba8098::t_6da6fe092e1ec0 5
+  s_e22392deba8098::t_93ed2a42f06cb1 37
+docs/coverage.md
+  s_e22392deba8098::t_ebae9dbbc77bd6 14
+docs/export.md
+  s_e22392deba8098::t_e03661965db261 5-6
+skills/stillloom-video/SKILL.md
+  s_e22392deba8098::t_ebae9dbbc77bd6 137-138
+stillloom_video/safe_area.py
+  s_d08b9b202b93ac::t_07a43ed18bc7ca 1-633,635-674
+  s_d08b9b202b93ac::t_36212c284bb645 634
+.github/workflows/test.yml
+  s_d08b9b202b93ac::t_09405a571be015 27-30
+examples/signal.json
+  s_e22392deba8098::t_58959a27d1fd31 1-13
+docs/overlays.md
+  s_e22392deba8098::t_fa1669020fa9fd 44
+stillloom_video/overlays.py
+  s_e22392deba8098::t_aa2eb8983a0dd7 77,382,1632-1635
+tests/test_overlays.py
+  s_e22392deba8098::t_a2c92ea657b102 148-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "ceedd256a4ef5e1d494571a985f6864a03067d2e",
+  "prompts": {},
+  "sessions": {
+    "s_d08b9b202b93ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-06b01db6-5ca5-42ae-a028-850e826adac6",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e4f3cdb3107edb": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-86956021-afa5-40c2-b297-24dae8464f68",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_ffd17a8d28d7b3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-fcfaa61d-cdc5-4630-9d2e-ee7db499b511",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
