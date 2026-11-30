@@ -113,6 +113,7 @@ class McpStdioIntegrationTest(unittest.TestCase):
                     "capture",
                     "assemble",
                     "track_target",
+                    "select_cues",
                 }
                 self.assertTrue(expected_tools.issubset(tool_map))
                 self.assertIn("scenario", tool_map["capture"].inputSchema["properties"])

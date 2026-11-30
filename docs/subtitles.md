@@ -83,3 +83,26 @@ from stillloom_video.subtitles import import_subtitles, transcribe
 transcribe(Path("recording.mp4"), Path("captions.vtt"), model="tiny", language="en")
 import_subtitles(Path("edit.json"), Path("captions.vtt"), Path("edit-captioned.json"))
 ```
+
+## Cut a recording by caption
+
+Use `select-cues` to make a rough cut from an SRT or VTT sidecar. Cue numbers
+start at 1 and follow file order. Read the caption text, then pass the numbers
+in playback order. Each selected cue contributes its source interval to the
+sequence. Gaps between selections drop out, and audio follows the picture.
+
+For example, show the confirmation first, then the action that triggered it:
+
+```sh
+stillloom-video select-cues examples/weekly-launch.mp4 examples/weekly-captions.vtt --cues 3 2 -o out/edit.json
+stillloom-video assemble out/edit.json -o out/confirmation-first.mp4
+```
+
+Adjust `trimStart` and `trimEnd` in the generated scenes to include a breath
+or tighten a cut. Selection works at cue granularity. For a cut within a
+spoken line, adjust its trim against the recording. Caption times must use
+the source recording's clock.
+
+For the same edit and render in one command, run
+`stillloom-video recipe examples/confirmation-first.recipe.json -o out/cue-demo`.
+Python and MCP expose `select_cues`, and recipes use `select-cues`.

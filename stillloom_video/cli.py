@@ -112,6 +112,11 @@ def parser():
     subtitles = commands.add_parser("import-subtitles", help="Add SRT or WebVTT cues to a copy of a project")
     subtitles.add_argument("project", type=Path)
     subtitles.add_argument("captions", type=Path)
+    cue_cut = commands.add_parser("select-cues", help="Build an editable sequence from ordered SRT or WebVTT cue numbers")
+    cue_cut.add_argument("source", type=Path)
+    cue_cut.add_argument("captions", type=Path)
+    cue_cut.add_argument("--cues", type=int, nargs="+", required=True, metavar="CUE",
+                         help="1-based caption cue numbers in playback order")
     track = commands.add_parser("track-target", help="Follow a source rectangle and write an editable spotlight project")
     track.add_argument("source", type=Path)
     track.add_argument("--rect", type=float, nargs=4, required=True, metavar=("X", "Y", "W", "H"),
@@ -206,7 +211,7 @@ def parser():
     player.add_argument("--chapters", type=Path)
     player.add_argument("--captions", type=Path)
     player.add_argument("--language", default="en")
-    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, track, speech, player, launch):
+    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, cue_cut, track, speech, player, launch):
         sub.add_argument("-o", "--output", required=True, type=Path)
     return cli
 
@@ -340,6 +345,9 @@ def run(args):
     if args.command == "import-subtitles":
         from .subtitles import import_subtitles
         return import_subtitles(args.project, args.captions, args.output)
+    if args.command == "select-cues":
+        from .subtitles import select_cues
+        return select_cues(args.source, args.captions, args.output, args.cues)
     if args.command == "transcribe":
         from .subtitles import transcribe
         return transcribe(args.source, args.output, args.model, args.language)

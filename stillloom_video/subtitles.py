@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from decimal import Decimal, ROUND_HALF_UP
 import html
 import json
@@ -11,7 +12,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-from typing import Any, Iterable
+from typing import Any
 import wave
 
 from .project import load_project
@@ -339,7 +340,13 @@ def _check_separate_output(output_path: Path, forbidden: Iterable[tuple[Path, st
                 pass
 
 
-def _write_text_atomic(output_path: Path, content: str) -> None:
+def _write_text_atomic(
+    output_path: Path,
+    content: str,
+    *,
+    suffix: str = ".tmp",
+    validate: Callable[[Path], Any] | None = None,
+) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path: Path | None = None
     replaced = False
@@ -350,13 +357,15 @@ def _write_text_atomic(output_path: Path, content: str) -> None:
             newline="\n",
             dir=output_path.parent,
             prefix=f".{output_path.name}.",
-            suffix=".tmp",
+            suffix=suffix,
             delete=False,
         ) as tmp_file:
             tmp_path = Path(tmp_file.name)
             tmp_file.write(content)
             tmp_file.flush()
             os.fsync(tmp_file.fileno())
+        if validate is not None:
+            validate(tmp_path)
         os.replace(tmp_path, output_path)
         replaced = True
     finally:
@@ -677,30 +686,8 @@ def import_subtitles(project: Path, captions: Path, output: Path) -> dict[str, A
     copied["overlays"] = [*existing_overlays, *imported_overlays]
 
     serialized = json.dumps(copied, ensure_ascii=False, indent=2) + "\n"
-    tmp_path: Path | None = None
-    replaced = False
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            newline="\n",
-            dir=output_path.parent,
-            prefix=f".{output_path.name}.",
-            suffix=".tmp.json",
-            delete=False,
-        ) as tmp_file:
-            tmp_path = Path(tmp_file.name)
-            tmp_file.write(serialized)
-            tmp_file.flush()
-            os.fsync(tmp_file.fileno())
-
-        # Validate the exact output JSON (with rebased source and imported overlays).
-        load_project(tmp_path)
-        os.replace(tmp_path, output_path)
-        replaced = True
-    finally:
-        if tmp_path is not None and not replaced:
-            tmp_path.unlink(missing_ok=True)
+    # Validate the exact output JSON (with rebased source and imported overlays).
+    _write_text_atomic(output_path, serialized, suffix=".tmp.json", validate=load_project)
 
     return {
         "project": str(output_path.resolve()),
@@ -709,3 +696,52 @@ def import_subtitles(project: Path, captions: Path, output: Path) -> dict[str, A
         "imported": len(imported_overlays),
         "overlays": len(copied["overlays"]),
     }
+
+
+def select_cues(source: Path, captions: Path, output: Path, cues: list[int]) -> dict[str, Any]:
+    """Create an editable sequence from SRT or VTT cues in the requested playback order."""
+    from .audio import _canvas_dim, _probe_fps
+    from .media import _inspect
+    from .sequence import SCHEMA_VERSION, _validate_scene_timing, load_sequence
+
+    output = Path(output)
+    captions = Path(captions)
+    if output.suffix.lower() != ".json":
+        raise ValueError("select-cues output must end in .json")
+    _check_separate_output(output, [(Path(source), "source"), (captions, "captions")])
+    if not isinstance(cues, list) or not cues:
+        raise ValueError("cues must be a non-empty list of 1-based cue numbers")
+
+    transcript = parse_subtitles(captions)
+    media = _inspect(source)
+    fps = _probe_fps(media)
+    try:
+        source_ref = os.path.relpath(media.path, output.parent.resolve())
+    except ValueError:  # Windows paths on different drives
+        source_ref = media.path
+
+    scenes = []
+    for position, number in enumerate(cues, start=1):
+        if type(number) is not int or not 1 <= number <= len(transcript):
+            raise ValueError(f"expected a cue number from 1 to {len(transcript)}, got {number!r}")
+        cue = transcript[number - 1]
+        scenes.append({
+            "name": f"{position}. {cue['text']}",
+            "file": source_ref,
+            "trimStart": cue["start"],
+            "trimEnd": cue["end"],
+        })
+
+    sequence = {
+        "version": SCHEMA_VERSION,
+        "canvas": {"width": _canvas_dim(media.width), "height": _canvas_dim(media.height), "fps": fps},
+        "scenes": scenes,
+    }
+
+    def validate(path: Path) -> None:
+        for scene in load_sequence(path)["scenes"]:
+            _validate_scene_timing(scene, media.duration, fps)
+
+    serialized = json.dumps(sequence, ensure_ascii=False, indent=2) + "\n"
+    _write_text_atomic(output, serialized, suffix=".tmp.json", validate=validate)
+    return {"sequence": str(output.resolve()), "cues": cues, "scenes": scenes}
