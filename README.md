@@ -16,7 +16,7 @@ For a first render, run `stillloom-video start` to list runnable workflows. For 
 | [Python frame function](docs/programs.md) | Supply every RGB or RGBA pixel, the frame clock, soundtrack and codec settings. Return Pillow images or NumPy arrays. |
 | [HTML, CSS and JavaScript](docs/html.md) | Render a local page on the video clock. Animate DOM, SVG, canvas or WebGL and inspect any frame. |
 | [FFmpeg graph](docs/graphs.md) | Connect the installed video and audio filters directly. Map streams, grade, key, composite, generate sound, and select codecs and encoder options. |
-| [Recorded scenes](docs/sequence.md) | Trim, reorder, speed up, hold and transition between clips. Apply the screen-demo camera and annotation tools where they fit. |
+| [Recorded scenes](docs/sequence.md) | Align camera angles on a shared cue, trim, reorder, speed up, hold and transition between clips. Apply the screen-demo camera and annotation tools where they fit. |
 | [Multitrack soundtrack](docs/mixer.md) | Place recorded audio and generated sounds on the timeline. Mix, pan, loop and fade, then use the WAV in any composition. |
 
 Create a working Python scene and render a frame before encoding the movie:

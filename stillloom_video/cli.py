@@ -117,6 +117,22 @@ def parser():
     cue_cut.add_argument("captions", type=Path)
     cue_cut.add_argument("--cues", type=int, nargs="+", required=True, metavar="CUE",
                          help="1-based caption cue numbers in playback order")
+    sync = commands.add_parser("sync-cameras", help="Align camera takes on a shared cue and emit an editable sequence")
+    sync.add_argument("--camera", dest="cameras", action="append", required=True, metavar="NAME=PATH@CUE",
+                      help="Camera take and shared cue timestamp in seconds (repeat for each camera)")
+    sync.add_argument("--switch", dest="switches", action="append", default=None, metavar="CAMERA@SECONDS",
+                      help="Angle switch on the synced overlap clock (repeatable)")
+    sync.add_argument("--start", type=float, default=0.0, metavar="SECONDS",
+                      help="Start of synced window on the overlap clock (default 0)")
+    sync.add_argument("--end", type=float, metavar="SECONDS",
+                      help="End of synced window on the overlap clock (default common overlap end)")
+    sync.add_argument("--audio", metavar="CAMERA",
+                      help="Keep continuous audio from one named camera across all switches")
+    sync.add_argument("--width", type=int)
+    sync.add_argument("--height", type=int)
+    sync.add_argument("--fps", type=int)
+    sync.add_argument("--fit", choices=("contain", "cover"), default="contain")
+    sync.add_argument("--background", default="#000000")
     track = commands.add_parser("track-target", help="Follow a source rectangle and write an editable spotlight project")
     track.add_argument("source", type=Path)
     track.add_argument("--rect", type=float, nargs=4, required=True, metavar=("X", "Y", "W", "H"),
@@ -211,7 +227,7 @@ def parser():
     player.add_argument("--chapters", type=Path)
     player.add_argument("--captions", type=Path)
     player.add_argument("--language", default="en")
-    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, cue_cut, track, speech, player, launch):
+    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, cue_cut, sync, track, speech, player, launch):
         sub.add_argument("-o", "--output", required=True, type=Path)
     return cli
 
@@ -348,6 +364,44 @@ def run(args):
     if args.command == "select-cues":
         from .subtitles import select_cues
         return select_cues(args.source, args.captions, args.output, args.cues)
+    if args.command == "sync-cameras":
+        from .sync import sync_cameras
+        cameras = []
+        for entry in args.cameras:
+            name, eq, rest = entry.partition("=")
+            source, at, cue_text = rest.rpartition("@")
+            if not name.strip() or not eq or not source.strip() or not at or not cue_text.strip():
+                raise ValueError("each --camera needs NAME=PATH@CUE (for example wide=clip.mp4@2.4)")
+            try:
+                cue = float(cue_text)
+            except ValueError as exc:
+                raise ValueError(f"invalid cue timestamp in --camera {entry!r}: expected seconds") from exc
+            cameras.append({"name": name.strip(), "source": source.strip(), "cue": cue})
+        switches = None
+        if args.switches is not None:
+            switches = []
+            for entry in args.switches:
+                camera, at, time_text = entry.rpartition("@")
+                if not camera.strip() or not at or not time_text.strip():
+                    raise ValueError("each --switch needs CAMERA@SECONDS (for example detail@1.1)")
+                try:
+                    switch_at = float(time_text)
+                except ValueError as exc:
+                    raise ValueError(f"invalid switch timestamp in --switch {entry!r}: expected seconds") from exc
+                switches.append({"camera": camera.strip(), "at": switch_at})
+        return sync_cameras(
+            cameras,
+            args.output,
+            switches=switches,
+            start=args.start,
+            end=args.end,
+            audio=args.audio,
+            width=args.width,
+            height=args.height,
+            fps=args.fps,
+            fit=args.fit,
+            background=args.background,
+        )
     if args.command == "transcribe":
         from .subtitles import transcribe
         return transcribe(args.source, args.output, args.model, args.language)
