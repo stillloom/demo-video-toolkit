@@ -1,0 +1,42 @@
+docs/clips.md
+  s_5ba165c8bd3183::t_0d6d40366f33ec 1-260
+.github/workflows/test.yml
+  s_e22392deba8098::t_5461c74edffb7a 21-22
+skills/stillloom-video/SKILL.md
+  s_e22392deba8098::t_1ddd1c165faaa1 6,8,10,12-20,27-28
+docs/agents.md
+  s_e22392deba8098::t_1ddd1c165faaa1 1,3,6
+tests/test_clips.py
+  s_5ba165c8bd3183::t_02daee2a70eae1 331-377
+  s_5ba165c8bd3183::t_363a429c92e3e0 1-3,5-8,10-330,378-397,409,414,419,424,429,432-438,440-641
+  s_5ba165c8bd3183::t_4ec063276e8e56 4,9
+  s_5ba165c8bd3183::t_c9fc052ef3a8b0 398-408,410-413,415-418,420-423,425-428,430-431,439
+stillloom_video/clips.py
+  s_5ba165c8bd3183::t_bf6f008dace539 41
+  s_5ba165c8bd3183::t_d63eabea2c31ea 562,575
+  s_5ba165c8bd3183::t_be777005165a59 721,729,731-732
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "aaff845269a110f7e1ef2763628a503842888051",
+  "prompts": {},
+  "sessions": {
+    "s_5ba165c8bd3183": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a5c43f00-5097-4be0-8d6b-1b7c783e594e",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
