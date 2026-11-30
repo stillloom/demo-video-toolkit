@@ -1,0 +1,47 @@
+stillloom_video/export.py
+  s_9409a9474eaf99::t_39bfce89559e52 1175-1209
+  s_9409a9474eaf99::t_a38163ad07c68d 29
+  s_4af38c31532f1f::t_0b3dd60f365bff 1210-1235
+README.md
+  s_4af38c31532f1f::t_50c2f693b1292e 102
+docs/coverage.md
+  s_4af38c31532f1f::t_ac0ea3c84329c1 15
+docs/subtitles.md
+  s_4af38c31532f1f::t_f44f5dd4f91582 109-147
+examples/captioned-mp4.recipe.json
+  s_4af38c31532f1f::t_158c8397fe30e7 1-7
+stillloom_video/cli.py
+  s_4af38c31532f1f::t_c343863d736e7a 115-118,234,368-370
+stillloom_video/mcp_server.py
+  s_4af38c31532f1f::t_a7fb441a15b75e 337,341
+stillloom_video/recipe.py
+  s_4af38c31532f1f::t_d447be9dafff2f 26
+tests/test_embed_captions.py
+  s_4af38c31532f1f::t_70523bb83e9562 1-74
+tests/test_mcp_server.py
+  s_4af38c31532f1f::t_57bc4fc8be83ab 117
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "c10481d020550f5e5706170e4b233e61aca9ff40",
+  "prompts": {},
+  "sessions": {
+    "s_4af38c31532f1f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22bce-17bf-7d01-bc94-a7d0025e2681",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_9409a9474eaf99": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-3b21c0f6-d1e8-482a-b198-35ff08c48031",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
