@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "inputs": {"recording": "weekly-launch.mp4", "captions": "weekly-captions.vtt"},
+  "steps": [
+    {"id": "edit", "op": "select-cues", "args": {"source": {"ref": "recording"}, "captions": {"ref": "captions"}, "cues": [3, 2]}, "out": "edit.json"},
+    {"id": "preview", "op": "assemble", "args": {"sequence": {"ref": "edit"}}, "out": "preview.mp4"}
+  ]
+}

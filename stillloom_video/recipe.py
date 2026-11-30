@@ -23,6 +23,7 @@ _BUILTINS = {
     "clean-audio": "audio.clean_audio", "cut-silence": "audio.cut_silence", "presenter": "presenter.presenter",
     "track-target": "tracking.track_target",
     "transcribe": "subtitles.transcribe", "import-subtitles": "subtitles.import_subtitles",
+    "select-cues": "subtitles.select_cues",
     "safe-area": "safe_area.safe_area", "storyboard": "storyboard.storyboard", "export": "export.export_video",
     "deliver": "delivery.deliver", "bundle": "player.bundle",
 }
