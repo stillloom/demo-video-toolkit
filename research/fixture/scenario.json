@@ -1,0 +1,12 @@
+{
+  "name": "settings-result",
+  "url": "settings.html",
+  "viewport": { "width": 960, "height": 540 },
+  "scale": 1,
+  "output": { "width": 960, "height": 540, "fps": 30 },
+  "style": { "background": "glacier", "padding": 32 },
+  "steps": [
+    { "click": "role=button[name='Enable summary']", "hold": 1.2 },
+    { "highlight": "text=Weekly summary enabled", "duration": 2.0 }
+  ]
+}

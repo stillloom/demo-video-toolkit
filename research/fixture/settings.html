@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DemoKit reference scene</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #edf0f2; color: #19282d; font: 18px/1.45 system-ui, sans-serif; }
+  main { max-width: 64rem; margin: auto; padding: 7vh 5vw; }
+  h1 { font-size: clamp(28px, 4vw, 48px); margin: 0 0 1em; }
+  h2 { font-size: 22px; margin: 0 0 .3em; }
+  p { margin: .3em 0; }
+  section { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: white; border: 1px solid #bfc9ce; border-radius: 12px; padding: 24px; }
+  button { border: 0; border-radius: 6px; background: #155749; color: white; font: inherit; padding: .6em 1em; cursor: pointer; }
+  button:disabled { opacity: .65; }
+  output { display: block; margin-top: 8vh; width: fit-content; padding: 12px 20px; border-left: 5px solid #27865d; background: #d4eadc; }
+  output:empty { visibility: hidden; }
+  aside { position: fixed; bottom: 16px; left: 16px; display: flex; }
+  aside span { width: 24px; height: 24px; }
+</style>
+<main>
+  <h1>Notification settings</h1>
+  <section><div><h2>Weekly summary</h2><p>Get one email with this week's activity.</p></div>
+    <button id="enable">Enable summary</button>
+  </section>
+  <output id="status" aria-live="polite"></output>
+</main>
+<aside aria-label="Calibration patches">
+  <span style="background:#202020"></span><span style="background:#808080"></span>
+  <span style="background:#e0e0e0"></span><span style="background:#339966"></span>
+</aside>
+<script>
+  const button = document.getElementById('enable');
+  button.addEventListener('click', () => {
+    button.textContent = 'Saving…';
+    button.disabled = true;
+    setTimeout(() => {
+      button.textContent = 'Enabled';
+      document.getElementById('status').textContent = 'Weekly summary enabled';
+    }, 650);
+  });
+</script>
+</html>
