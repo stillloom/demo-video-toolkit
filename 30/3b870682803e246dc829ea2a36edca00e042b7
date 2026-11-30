@@ -1,0 +1,35 @@
+stillloom_video/recipe.py
+  s_e624a771f9b229::t_e83c7a4f21fecd 6,29
+  s_e624a771f9b229::t_6ee9daf043a107 127-157
+  s_e624a771f9b229::t_53681292d55a00 221-296,317-319
+tests/test_recipe_frame.py
+  s_e624a771f9b229::t_7aa05824d77f97 204
+  s_e624a771f9b229::t_d33bab1372b52a 437-463
+  s_e624a771f9b229::t_9bee357b8420ee 1-203,205-244,246-281,283,285-436,464-597
+  s_e624a771f9b229::t_5527ee4efb45a9 245
+  s_e624a771f9b229::t_5a1cfe79be6a4f 282,284
+stillloom_video/cli.py
+  s_e624a771f9b229::t_8013f71b16684b 222,230-231,233-242
+  s_e624a771f9b229::t_73fcfbf6964885 167,171-172
+stillloom_video/mcp_server.py
+  s_e624a771f9b229::t_3c26804d42fd62 287-319
+docs/recipes.md
+  s_e624a771f9b229::t_20adb3d49bd02d 8
+  s_e624a771f9b229::t_a7f62f0ca8cfdc 34-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "303b870682803e246dc829ea2a36edca00e042b7",
+  "prompts": {},
+  "sessions": {
+    "s_e624a771f9b229": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a383427f-a20c-46da-816a-3cfa6153146c",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
