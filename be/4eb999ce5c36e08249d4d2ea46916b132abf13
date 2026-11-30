@@ -1,0 +1,37 @@
+stillloom_video/cli.py
+  s_e22392deba8098::t_a9605f4d4ffa1c 163-165,213-215
+stillloom_video/starters.py
+  s_e22392deba8098::t_a9605f4d4ffa1c 1-51
+docs/agents.md
+  s_e22392deba8098::t_a9605f4d4ffa1c 9-10
+skills/stillloom-video/SKILL.md
+  s_e22392deba8098::t_a9605f4d4ffa1c 10-11
+README.md
+  s_e22392deba8098::t_a9605f4d4ffa1c 9-10
+stillloom_video/mcp_server.py
+  s_e22392deba8098::t_a9605f4d4ffa1c 34,278-279
+.claude-plugin/plugin.json
+  s_e22392deba8098::t_d49549209e46ce 3
+.github/workflows/test.yml
+  s_e22392deba8098::t_956c29b210ddac 21-22
+pyproject.toml
+  s_e22392deba8098::t_09157dd188f8ab 7
+tests/test_mcp_server.py
+  s_e22392deba8098::t_96545a4f6b62c8 123-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "be4eb999ce5c36e08249d4d2ea46916b132abf13",
+  "prompts": {},
+  "sessions": {
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
