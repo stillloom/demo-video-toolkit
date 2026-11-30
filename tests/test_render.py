@@ -101,3 +101,19 @@ class RenderTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("error", json.loads(result.stderr))
         self.assertEqual(output.read_bytes(), b"previous output")
+
+    def test_alpha_png_and_movie_preserve_shadow_and_transparency(self):
+        for args in (("frame", "edit.json", "--at", ".6", "--alpha", "-o", "layer.png"),
+                     ("render", "edit.json", "--alpha", "-o", "layer.mov")):
+            result = self.cli(*args)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        png = cv2.imread(str(self.root / "layer.png"), cv2.IMREAD_UNCHANGED)
+        alpha = png[:, :, 3]
+        self.assertEqual(alpha[0, 0], 0)
+        self.assertEqual(alpha[90, 160], 255)
+        self.assertGreater(((alpha > 0) & (alpha < 255)).sum(), 100)
+        frame = subprocess.check_output(["ffmpeg", "-v", "error", "-ss", "0.6",
+                                         "-i", str(self.root / "layer.mov"), "-frames:v", "1",
+                                         "-vf", "alphaextract,format=gray", "-f", "rawvideo", "-"])
+        decoded = np.frombuffer(frame, np.uint8).reshape(alpha.shape)
+        self.assertLess(np.abs(decoded.astype(float) - alpha).mean(), 2)

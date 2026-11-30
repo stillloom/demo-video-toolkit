@@ -4,14 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stillloom-video"
-version = "0.1.0"
+version = "0.2.0"
 description = "Direct screen-recording demos with a JSON timeline and a local renderer"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
-dependencies = ["numpy>=1.24,<3", "opencv-python-headless>=4.8,<6"]
+dependencies = ["Pillow>=10.1,<14", "numpy>=1.24,<3", "opencv-python-headless>=4.8,<6"]
+
+[project.optional-dependencies]
+speech = ["faster-whisper>=1.1,<2"]
+capture = ["playwright>=1.50,<2"]
+mcp = ["mcp>=1.12,<2"]
 
 [project.scripts]
+stillloom-video-mcp = "stillloom_video.mcp_server:main"
 stillloom-video = "stillloom_video.cli:main"
 
 [project.urls]

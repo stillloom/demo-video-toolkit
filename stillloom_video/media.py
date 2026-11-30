@@ -464,14 +464,14 @@ def _validate_output_path(output: Path, source_resolved: Path) -> Path:
     return output_path
 
 
-def _validate_rendered_frame(frame: Any, width: int, height: int) -> np.ndarray:
+def _validate_rendered_frame(frame: Any, width: int, height: int, channels: int = 3) -> np.ndarray:
     if not isinstance(frame, np.ndarray):
         raise RuntimeError(f"compositor returned {type(frame).__name__}, expected numpy.ndarray")
     if frame.dtype != np.uint8:
         raise RuntimeError(f"compositor returned dtype {frame.dtype}, expected uint8")
-    if frame.shape != (height, width, 3):
+    if frame.shape != (height, width, channels):
         raise RuntimeError(
-            f"compositor returned shape {frame.shape}, expected {(height, width, 3)}"
+            f"compositor returned shape {frame.shape}, expected {(height, width, channels)}"
         )
     return np.ascontiguousarray(frame)
 
@@ -486,6 +486,7 @@ def _render_frame_png(
     fps_str: str,
     fps_out: int | float,
     at_value: float,
+    alpha: bool = False,
 ) -> dict[str, Any]:
     frame_index = math.floor(at_value * fps)
     frame_time = frame_index / fps
@@ -555,7 +556,7 @@ def _render_frame_png(
         dec_err_file.close()
 
     source_frame = np.frombuffer(raw, dtype=np.uint8).reshape((media.height, media.width, 3)).copy()
-    rendered = _validate_rendered_frame(compositor.frame(source_frame, frame_time), out_width, out_height)
+    rendered = _validate_rendered_frame(compositor.frame(source_frame, frame_time), out_width, out_height, 4 if alpha else 3)
 
     ok, encoded = cv2.imencode(".png", rendered)
     if not ok:
@@ -593,7 +594,7 @@ def _render_frame_png(
     }
 
 
-def _render_video_mp4(
+def _render_movie(
     media: _MediaInfo,
     compositor: Compositor,
     output_path: Path,
@@ -602,6 +603,7 @@ def _render_video_mp4(
     fps: float,
     fps_str: str,
     fps_out: int | float,
+    alpha: bool = False,
 ) -> dict[str, Any]:
     if out_width % 2 != 0 or out_height % 2 != 0:
         raise ValueError(
@@ -643,7 +645,7 @@ def _render_video_mp4(
         with tempfile.NamedTemporaryFile(
             dir=output_path.parent,
             prefix=f".{output_path.name}.",
-            suffix=".tmp.mp4",
+            suffix=".tmp.mov" if alpha else ".tmp.mp4",
             delete=False,
         ) as tmp_file:
             tmp_path = Path(tmp_file.name)
@@ -659,7 +661,7 @@ def _render_video_mp4(
             "-f",
             "rawvideo",
             "-pix_fmt",
-            "bgr24",
+            "bgra" if alpha else "bgr24",
             "-s",
             f"{out_width}x{out_height}",
             "-r",
@@ -683,7 +685,8 @@ def _render_video_mp4(
         else:
             enc_cmd.extend(["-map", "0:v:0", "-an"])
 
-        enc_cmd.extend(
+        enc_cmd.extend(["-c:v", "prores_ks", "-profile:v", "4", "-pix_fmt", "yuva444p10le",
+                        "-alpha_bits", "16"] if alpha else
             [
                 "-c:v",
                 "libx264",
@@ -699,7 +702,7 @@ def _render_video_mp4(
         )
         if media.has_audio and media.audio_index is not None:
             enc_cmd.extend(["-c:a", "aac", "-b:a", "192k"])
-        enc_cmd.extend(["-f", "mp4", str(tmp_path)])
+        enc_cmd.extend(["-f", "mov" if alpha else "mp4", str(tmp_path)])
 
         try:
             dec = subprocess.Popen(
@@ -747,7 +750,7 @@ def _render_video_mp4(
             rendered = _validate_rendered_frame(
                 compositor.frame(source_frame, frame_count / fps),
                 out_width,
-                out_height,
+                out_height, 4 if alpha else 3,
             )
             try:
                 enc.stdin.write(rendered.tobytes())
@@ -807,7 +810,7 @@ def _render_video_mp4(
 
     return {
         "output": str(output_path.resolve()),
-        "format": "mp4",
+        "format": "mov" if alpha else "mp4",
         "width": out_width,
         "height": out_height,
         "fps": fps_out,
@@ -817,7 +820,8 @@ def _render_video_mp4(
     }
 
 
-def render(project: dict[str, Any], output: Path, at: float | None = None) -> dict[str, Any]:
+def render(project: dict[str, Any], output: Path, at: float | None = None, *,
+           alpha: bool = False) -> dict[str, Any]:
     """Render a Stillloom project to an H.264/AAC MP4 (at=None) or a PNG preview (at=seconds)."""
     if not isinstance(project, dict):
         raise ValueError("project must be a dict")
@@ -847,7 +851,11 @@ def render(project: dict[str, Any], output: Path, at: float | None = None) -> di
     output_path = _validate_output_path(Path(output), Path(media.path))
     fps_str = _format_fps(fps)
     fps_out: int | float = int(fps) if fps.is_integer() else fps
-    compositor = Compositor(project, media.width, media.height)
+    if alpha:
+        from .alpha import AlphaCompositor
+        compositor = AlphaCompositor(project, media.width, media.height)
+    else:
+        compositor = Compositor(project, media.width, media.height)
 
     if at is not None:
         if isinstance(at, bool) or not isinstance(at, (int, float)):
@@ -871,9 +879,10 @@ def render(project: dict[str, Any], output: Path, at: float | None = None) -> di
             fps_str=fps_str,
             fps_out=fps_out,
             at_value=at_value,
+            alpha=alpha,
         )
 
-    return _render_video_mp4(
+    return _render_movie(
         media=media,
         compositor=compositor,
         output_path=output_path,
@@ -882,4 +891,5 @@ def render(project: dict[str, Any], output: Path, at: float | None = None) -> di
         fps=fps,
         fps_str=fps_str,
         fps_out=fps_out,
+        alpha=alpha,
     )

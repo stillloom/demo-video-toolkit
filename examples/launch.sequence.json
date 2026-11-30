@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "fit": "contain",
+    "background": "#14283d"
+  },
+  "scenes": [
+    {
+      "name": "raw-overview",
+      "file": "settings.mp4",
+      "trimStart": 0,
+      "trimEnd": 2.0,
+      "speed": 1.25
+    },
+    {
+      "name": "directed-walkthrough",
+      "project": "settings.json",
+      "trimStart": 0,
+      "trimEnd": 5.9,
+      "speed": 1.0,
+      "holdLast": 0.6
+    }
+  ]
+}

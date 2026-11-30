@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "canvas": {"width": 1280, "height": 720, "fps": 30},
+  "scenes": [
+    {"name": "Enable the summary", "project": "weekly-launch.json", "trimEnd": 3.2},
+    {"name": "Confirm the result", "project": "weekly-launch.json", "trimStart": 3.2,
+     "trimEnd": 5.95, "holdLast": 0.25, "transition": {"type": "fade", "duration": 0.15}}
+  ],
+  "audio": {"narration": {"source": "voiceover.wav", "start": 1.15}}
+}

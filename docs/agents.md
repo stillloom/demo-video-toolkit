@@ -1,0 +1,151 @@
+# Using Stillloom Demo Video Toolkit with Coding Agents
+
+Stillloom Demo Video Toolkit integrates with Claude Code and other coding agents through three local-only surfaces:
+
+1. **Local stdio MCP server (`stillloom-video-mcp`)** — built on the official optional Python `mcp` SDK (`FastMCP` over `stdio`). There is no remote server, no HTTP listener, and no cloud upload.
+2. **Portable Agent Skill (`skills/stillloom-video/SKILL.md`)** — repeatable launch-demo workflow usable across Claude Code, Codex, Cursor, and other Agent Skills clients.
+3. **JSON-native CLI (`stillloom-video`)** — every command emits structured JSON on stdout and JSON errors on stderr.
+
+## Install
+
+Install Python 3.10+, `ffmpeg` (with `libx264`), and `ffprobe` on `PATH`.
+
+From a repository checkout:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install '.[mcp]'
+```
+
+Include browser capture support when recording scripted web walkthroughs:
+
+```sh
+python -m pip install '.[mcp,capture]'
+python -m playwright install chromium
+```
+
+## Claude Code MCP Setup and Invocation
+
+Register the local stdio server in Claude Code:
+
+```sh
+claude mcp add --transport stdio stillloom-video -- stillloom-video-mcp
+```
+
+Or register it without a permanent install using `uvx`:
+
+```sh
+claude mcp add --transport stdio stillloom-video -- \
+  uvx --from 'stillloom-video[mcp] @ git+https://github.com/stillloom/demo-video-toolkit.git' stillloom-video-mcp
+```
+
+For a project-scoped `.mcp.json` committed alongside a demo project (avoiding machine-specific paths):
+
+```json
+{
+  "mcpServers": {
+    "stillloom-video": {
+      "command": "stillloom-video-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+Verify that Claude Code sees the server:
+
+```sh
+claude mcp list
+```
+
+### Concrete Claude Code Invocation
+
+Run Claude Code non-interactively against the bundled example timeline using the MCP tools to validate, visually inspect a frame, and render an MP4:
+
+```sh
+claude -p "Use the stillloom-video MCP server to check examples/settings.json, inspect the preview frame at 4.2 seconds, verify that the spotlight frames the confirmation banner cleanly, and render demo.mp4." \
+  --allowedTools "mcp__stillloom-video__probe,mcp__stillloom-video__check,mcp__stillloom-video__storyboard,mcp__stillloom-video__frame,mcp__stillloom-video__render,mcp__stillloom-video__capture,mcp__stillloom-video__assemble"
+```
+
+When `frame` or `storyboard` runs over MCP, the server returns both JSON metadata and real `image/png` content so the model can see the actual composited pixels and adjust coordinates or timing before rendering.
+
+### Other MCP Clients
+
+Any local stdio MCP client can launch `stillloom-video-mcp`:
+
+- **Codex CLI:**
+  ```sh
+  codex mcp add stillloom-video -- stillloom-video-mcp
+  ```
+- **Cursor (`.cursor/mcp.json`):**
+  ```json
+  {
+    "mcpServers": {
+      "stillloom-video": {
+        "command": "stillloom-video-mcp",
+        "args": []
+      }
+    }
+  }
+  ```
+
+## Exposed MCP Tools
+
+All tools call the same local Python functions as `stillloom-video` and operate strictly on local paths.
+
+| Tool | Arguments | Returns |
+|---|---|---|
+| `probe` | `source` | JSON with `width`, `height`, `duration`, `has_audio`. |
+| `check` | `project` | JSON with `valid`, `media`, and normalized `project`. |
+| `storyboard` | `source`, `output` (optional `.png`), `samples` (default `9`) | JSON sample list (`time`, `rect`, dimensions, duration) plus PNG `ImageContent`. |
+| `frame` | `project`, `at` (seconds), `output` (optional `.png`), `source` (default `false`) | JSON frame metadata (`width`, `height`, `fps`, `at`, `time`, `frame`) plus PNG `ImageContent`. Set `source=true` to inspect the unedited recording on the same output clock for coordinate picking. |
+| `render` | `project`, `output` (`.mp4`) | JSON render summary (`output`, `format`, `width`, `height`, `fps`, `frames`, `duration`, `has_audio`). |
+| `capture` | `scenario`, `output_dir` | JSON capture manifest from `stillloom_video.capture.capture` (requires `stillloom-video[capture]`). |
+| `assemble` | `sequence`, `output` (movie path) | JSON assembly summary from `stillloom_video.sequence.assemble`. |
+
+## Install the Portable Skill
+
+`skills/stillloom-video/SKILL.md` gives any Agent Skills-compatible client the full repeatable launch-demo workflow (acquire footage, inspect source plates, direct JSON cues, verify frames, render, and assemble).
+
+Install into a repository for Claude Code:
+
+```sh
+mkdir -p .claude/skills
+cp -R skills/stillloom-video .claude/skills/stillloom-video
+```
+
+Or install globally for your user account:
+
+```sh
+mkdir -p ~/.claude/skills
+cp -R skills/stillloom-video ~/.claude/skills/stillloom-video
+```
+
+For clients using the shared `~/.agents/skills` directory:
+
+```sh
+mkdir -p ~/.agents/skills
+cp -R skills/stillloom-video ~/.agents/skills/stillloom-video
+```
+
+## CLI Fallback
+
+Agents running in headless CI or environments without MCP support can run the same workflow directly through `stillloom-video`:
+
+```sh
+stillloom-video check examples/settings.json
+stillloom-video frame examples/settings.json --at 4.2 -o preview.png
+stillloom-video render examples/settings.json -o demo.mp4
+```
+
+## One-step delivery
+
+```sh
+stillloom-video launch examples/weekly-launch.json --kind project --layout portrait \
+  --title 'Weekly summary' -o release
+```
+
+The `launch` MCP tool accepts the same input, kind, layout, title and output directory. It includes the original recording in a movable editing project and checks the encoded MP4 before writing the player. MCP also exposes `reframe`, `verify`, `export_video`, `presenter`, `import_subtitles`, `transcribe`, `narrate`, `bundle` and `doctor`. Speech transcription needs the optional `speech` extra.
+
+The Claude plugin can be installed from this repository with `/plugin install stillloom-video --marketplace stillloom/demo-video-toolkit`. With an older client, use `/plugin marketplace add stillloom/demo-video-toolkit` followed by `/plugin install stillloom-video@stillloom`. Install uv and FFmpeg on the machine that runs the agent. The browser recorder additionally needs the matching Chromium binary. Install it from the same toolkit environment with `python -m playwright install chromium`.

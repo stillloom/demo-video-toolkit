@@ -1,0 +1,14 @@
+{
+  "name": "stillloom",
+  "owner": {
+    "name": "Stillloom"
+  },
+  "plugins": [
+    {
+      "name": "stillloom-video",
+      "source": "./",
+      "description": "Local launch-video tools for agents"
+    }
+  ],
+  "description": "Open-source video authoring tools for agents."
+}

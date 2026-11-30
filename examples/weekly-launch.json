@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "source": "settings.mp4",
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "padding": 0.085,
+    "radius": 18,
+    "background": [
+      "#16242d",
+      "#628883"
+    ],
+    "frame": "browser"
+  },
+  "flyIn": {
+    "start": 0,
+    "duration": 1,
+    "from": "left",
+    "tilt": 27
+  },
+  "zooms": [
+    {
+      "start": 1.2,
+      "end": 3.2,
+      "center": [
+        0.84,
+        0.36
+      ],
+      "scale": 1.65,
+      "ease": 0.4
+    },
+    {
+      "start": 3.2,
+      "end": 5.9,
+      "center": [
+        0.21,
+        0.59
+      ],
+      "scale": 1.4,
+      "ease": 0.45
+    }
+  ],
+  "spotlights": [
+    {
+      "start": 3.35,
+      "end": 5.8,
+      "rect": [
+        0.042,
+        0.53,
+        0.28,
+        0.12
+      ],
+      "dim": 0.6,
+      "feather": 0.015,
+      "ease": 0.25
+    }
+  ],
+  "poses": [
+    {
+      "at": 0,
+      "yaw": -12,
+      "roll": -2,
+      "scale": 0.94
+    },
+    {
+      "at": 1.2
+    }
+  ],
+  "cursor": {
+    "start": 1.1,
+    "end": 3.4,
+    "size": 0.044,
+    "keyframes": [
+      {
+        "at": 1.1,
+        "point": [
+          0.56,
+          0.59
+        ]
+      },
+      {
+        "at": 2.05,
+        "point": [
+          0.835,
+          0.355
+        ],
+        "click": true
+      }
+    ]
+  },
+  "overlays": [
+    {
+      "type": "caption",
+      "start": 0.08,
+      "end": 1.6,
+      "text": "Weekly summaries",
+      "position": "bottom",
+      "background": "#173632"
+    },
+    {
+      "type": "caption",
+      "start": 1.65,
+      "end": 3.25,
+      "text": "Turn on the weekly email.",
+      "position": "bottom",
+      "background": "#173632"
+    },
+    {
+      "type": "caption",
+      "start": 3.4,
+      "end": 5.95,
+      "text": "The confirmation appears below.",
+      "position": "bottom",
+      "background": "#173632"
+    }
+  ]
+}

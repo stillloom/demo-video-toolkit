@@ -1,0 +1,20 @@
+{
+  "name": "stillloom-video",
+  "version": "0.2.0",
+  "description": "Record a workflow, edit a launch video and inspect rendered frames.",
+  "license": "MIT",
+  "repository": "https://github.com/stillloom/demo-video-toolkit",
+  "mcpServers": {
+    "video": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "${CLAUDE_PLUGIN_ROOT}[mcp,capture]",
+        "stillloom-video-mcp"
+      ]
+    }
+  },
+  "author": {
+    "name": "Stillloom"
+  }
+}

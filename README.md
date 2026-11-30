@@ -1,8 +1,51 @@
 # Stillloom Demo Video Toolkit
 
-Turn an existing screen recording into a product demo with a JSON timeline. The local renderer flies a rounded window onto a gradient canvas, zooms to a source coordinate and spotlights a result while the footage keeps playing. An agent can inspect a PNG at any timestamp, change one cue and render the same shot again.
+Record a real product workflow and turn it into a launch video from Claude Code, Cursor, Codex, or any agent that can run a command. The scene is editable JSON. An agent can change a camera move, inspect the frame where the result appears, then export a narrated landscape or portrait movie. Runs locally under the MIT license.
 
-[Watch the six-second example](examples/settings-demo.mp4) · [Read its timeline](examples/settings.json) · [Explore the 233-entry research atlas](research/index.md)
+[Watch the narrated launch video](examples/weekly-launch.mp4) · [Edit its shots](examples/weekly-launch.json) · [See the sequence and voice track](examples/weekly-narrated.sequence.json) · [Explore the 233-entry research atlas](research/index.md)
+
+## Use with an agent
+
+With uv, FFmpeg and ffprobe installed, add the plugin in Claude Code:
+
+```text
+/plugin install stillloom-video --marketplace stillloom/demo-video-toolkit
+```
+
+For a CLI or MCP client, install from a clone and start with the bundled scenario:
+
+```sh
+python -m pip install '.[capture,mcp]'
+python -m playwright install chromium
+stillloom-video launch examples/weekly-summary.capture.json --title "Weekly summary" -o demo
+```
+
+Open `demo/player/index.html` to watch. The folder also contains `launch.mp4`, `edit.json`, the original take, a storyboard and a verification report. For existing footage, use `--kind recording`. For an authored shot, use `--kind project`.
+
+Try this brief with your agent:
+
+> Record the weekly-summary flow. Show the button press, then move attention to the confirmation when it appears. Make a vertical cut where the whole confirmation is readable. Show me the frame at that moment and export both movies.
+
+[Agent setup](docs/agents.md) · [Portable skill](skills/stillloom-video/SKILL.md) · [Implemented features and remaining gaps](docs/coverage.md)
+
+## Build a launch video
+
+| Step | Commands and examples |
+|---|---|
+| Get footage | [Script a browser take](docs/capture.md), [record a desktop](docs/desktop.md), or import a local movie with `init`. |
+| Direct the viewer | [Keyframe the window, pan, zoom, magnify, move a cursor or follow a result](docs/camera.md). [Add titles, captions and redactions](docs/overlays.md). |
+| Edit and narrate | [Assemble multiple shots, trim, retime, hold and mix tracks](docs/sequence.md). Generate an offline voice with `narrate`, [composite a presenter](docs/presenter.md), or [import subtitles](docs/subtitles.md). |
+| Inspect and deliver | [Verify a movie against its project](docs/verify.md), [encode web formats](docs/export.md), or export transparent PNG and ProRes 4444 layers. `bundle` creates a self-hostable player. |
+
+```sh
+stillloom-video reframe examples/settings.json --layout portrait -o vertical.json
+stillloom-video render vertical.json -o vertical.mp4
+stillloom-video render examples/settings.json --alpha -o window.mov
+stillloom-video bundle examples/settings-demo.mp4 --title "Weekly summary" \
+  --chapters examples/chapters.json -o player
+```
+
+Serve the `player` directory on any static web host. Pass a WebVTT file with `--captions subtitles.vtt --language en` for selectable captions. Chapter timestamps are relative to the finished movie.
 
 ## Render the example
 
@@ -15,6 +58,7 @@ python -m pip install .
 stillloom-video check examples/settings.json
 stillloom-video frame examples/settings.json --at 4.2 -o preview.png
 stillloom-video render examples/settings.json -o demo.mp4
+stillloom-video assemble examples/weekly-narrated.sequence.json -o launch.mp4
 ```
 
 With uv and FFmpeg already installed, an agent can run the CLI directly from GitHub against a local recording:
@@ -34,6 +78,8 @@ stillloom-video frame edit.json --source --at 0 -o source.png
 
 Start with the storyboard to find candidate moments, then inspect a full-resolution source PNG. The storyboard command accepts a source recording or an exported movie. Its JSON reports timestamps and thumbnail rectangles in sheet pixels. Within each thumbnail, divide local x and y by its width and height to get normalized target coordinates. Uniform sampling can miss short interactions. For a box at pixel (100, 200) with size 300 × 80 in a 1000 × 800 source, enter `[0.1, 0.25, 0.3, 0.1]`. Edit the generated file, run `check`, and use `frame` to inspect the entrance, click and result before rendering. Commands return JSON. Runtime and validation failures write a JSON error to stderr and exit nonzero. Projects resolve the source path relative to the JSON file. MP4 output uses H.264 video and includes the first audio stream as AAC when present.
 
+Choose `init --preset studio` for browser chrome, `--preset orbit` for a rotating device, or `--preset clean` for an unframed shot. All presets expand into editable project fields.
+
 ## Direct a shot
 
 | Field | What it controls |
@@ -43,7 +89,7 @@ Start with the storyboard to find candidate moments, then inspect a full-resolut
 | `zooms` | For each time span, supply magnification and a normalized source center. The camera clamps at the edges. Ease controls the time spent entering and leaving the zoom. Use separate, non-overlapping spans. |
 | `spotlights` | One or more normalized source rectangles `[left, top, width, height]`. Each has its own time span, outside dimming, feather width as a fraction of the shorter source dimension, and fade time. The aperture follows its content through the zoom and window transform. |
 
-Times use seconds from the first displayed video frame. Coordinates start at the top left. A still preview samples frame `floor(seconds × output fps)`; the MP4 applies lossy compression to those composited frames. The renderer works offline after installation. Version 0.1 supports a single source recording and explicit timing and targets.
+Times use seconds from the first displayed video frame. Coordinates start at the top left. A still preview samples frame `floor(seconds × output fps)`; the MP4 applies lossy compression to those composited frames. The renderer works offline after installation. Each shot references one recording. A sequence joins shots into a longer edit. Subtitle glyph coverage depends on the installed fonts.
 
 ## Research atlas
 

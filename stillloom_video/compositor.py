@@ -22,6 +22,10 @@ from typing import Any
 import cv2
 import numpy as np
 
+from .pointer import SourceEffects
+from .tracks import Track
+from .window import Window
+
 # Focal length as a multiple of max(canvas_w, canvas_h): ~55 mm lens feel,
 # giving unmistakable perspective foreshortening while remaining strictly
 # positive in depth even at the maximum 65-degree tilt.
@@ -219,6 +223,12 @@ class Compositor:
         if source_width <= 0 or source_height <= 0:
             raise ValueError("source_width and source_height must be positive integers")
 
+        pose_fields = ("x", "y", "pitch", "yaw", "roll", "scale", "opacity")
+        poses = [{"at": key["at"], "pose": [key[f] for f in pose_fields]}
+                 for key in project.get("poses", [])]
+        self._poses = Track(poses, "pose") if poses else None
+        self._source_effects = SourceEffects(project)
+        self._overlays = project.get("overlays", [])
         self.source_width = int(source_width)
         self.source_height = int(source_height)
         self._source_min_dim = float(min(self.source_width, self.source_height))
@@ -237,10 +247,15 @@ class Compositor:
 
         avail_w = max(1.0, self.width - 2.0 * pad_px)
         avail_h = max(1.0, self.height - 2.0 * pad_px)
-        fit_scale = min(avail_w / self.source_width, avail_h / self.source_height)
-
-        self._card_w = max(1, min(self.width, int(round(self.source_width * fit_scale))))
-        self._card_h = max(1, min(self.height, int(round(self.source_height * fit_scale))))
+        self._window = Window(canvas.get("frame", "plain"), (avail_w, avail_h),
+                              (source_width, source_height), canvas.get("fit") == "cover",
+                              canvas.get("windowAspect"))
+        self._card_w, self._card_h = self._window.width, self._window.height
+        content_w, content_h = self._window.content_width, self._window.content_height
+        card_ratio = content_w / content_h
+        source_ratio = self.source_width / self.source_height
+        self._viewport = ((min(1.0, card_ratio / source_ratio), min(1.0, source_ratio / card_ratio))
+                          if canvas.get("fit") == "cover" else (1.0, 1.0))
         self._card_x = (self.width - self._card_w) // 2
         self._card_y = (self.height - self._card_h) // 2
 
@@ -255,7 +270,7 @@ class Compositor:
         bg_f32 = _build_diagonal_gradient(self.width, self.height, bgr_tl, bgr_br)
         self._bg_u8 = np.clip(np.rint(bg_f32), 0.0, 255.0).astype(np.uint8)
         self._black_canvas_u8 = np.zeros((self.height, self.width, 3), dtype=np.uint8)
-        self._black_card_u8 = np.zeros((self._card_h, self._card_w, 3), dtype=np.uint8)
+        self._black_card_u8 = np.zeros((content_h, content_w, 3), dtype=np.uint8)
 
         # Precompute rounded card alpha mask.
         self._card_alpha = _build_rounded_alpha(self._card_w, self._card_h, self._radius)
@@ -312,8 +327,8 @@ class Compositor:
         self._focal = _FOCAL_FACTOR * self._max_canvas_dim
 
         # Precompute normalized 1D card pixel centers for fast spotlight evaluation.
-        self._card_u_norm = (np.arange(self._card_w, dtype=np.float32) + 0.5) / float(self._card_w)
-        self._card_v_norm = (np.arange(self._card_h, dtype=np.float32) + 0.5) / float(self._card_h)
+        self._card_u_norm = (np.arange(content_w, dtype=np.float32) + 0.5) / content_w
+        self._card_v_norm = (np.arange(content_h, dtype=np.float32) + 0.5) / content_h
 
         # Store immutable copies of timeline effects.
         fly_in = project.get("flyIn")
@@ -330,7 +345,7 @@ class Compositor:
         else:
             self._fly_in = None
 
-        self._zooms: list[dict[str, float]] = []
+        self._zooms: list[dict[str, Any]] = []
         for z in project.get("zooms") or ():
             center = z["center"]
             self._zooms.append(
@@ -338,27 +353,20 @@ class Compositor:
                     "start": float(z["start"]),
                     "end": float(z["end"]),
                     "scale": max(1.0, float(z["scale"])),
-                    "cx": float(center[0]),
-                    "cy": float(center[1]),
+                    "center": Track([{"at": z["start"], "center": center},
+                                     *z.get("keyframes", [])], "center"),
                     "ease": max(0.0, float(z.get("ease", 0.0))),
                 }
             )
 
-        self._spotlights: list[dict[str, float]] = []
+        self._spotlights: list[dict[str, Any]] = []
         for sp in project.get("spotlights") or ():
-            rx, ry, rw, rh = sp["rect"]
-            rx0 = float(rx) * self.source_width
-            ry0 = float(ry) * self.source_height
-            rw_px = max(0.0, float(rw)) * self.source_width
-            rh_px = max(0.0, float(rh)) * self.source_height
             self._spotlights.append(
                 {
                     "start": float(sp["start"]),
                     "end": float(sp["end"]),
-                    "x0": rx0,
-                    "y0": ry0,
-                    "x1": rx0 + rw_px,
-                    "y1": ry0 + rh_px,
+                    "rect": Track([{"at": sp["start"], "rect": sp["rect"]},
+                                   *sp.get("keyframes", [])], "rect"),
                     "dim": max(0.0, min(1.0, float(sp["dim"]))),
                     "feather_px": max(0.0, float(sp.get("feather", 0.0))) * self._source_min_dim,
                     "ease": max(0.0, float(sp.get("ease", 0.0))),
@@ -367,40 +375,26 @@ class Compositor:
 
     def _active_crop(self, time: float) -> tuple[float, float, float, float, float]:
         """Return (x0, y0, x1, y1, eff_scale) in normalized [0, 1] source coordinates."""
-        for z in self._zooms:
-            if time < z["start"] or time > z["end"]:
+        base_w, base_h = self._viewport
+        resting = ((1 - base_w) / 2, (1 - base_h) / 2,
+                   (1 + base_w) / 2, (1 + base_h) / 2, 1.0)
+        for zoom in self._zooms:
+            if not zoom["start"] <= time < zoom["end"]:
                 continue
-            target_scale = z["scale"]
-            if target_scale <= 1.0:
-                return (0.0, 0.0, 1.0, 1.0, 1.0)
-            p = _window_envelope(time, z["start"], z["end"], z["ease"])
-            if p <= 0.0:
-                return (0.0, 0.0, 1.0, 1.0, 1.0)
-
-            # Target viewport clamped strictly inside [0, 1] x [0, 1].
-            inv_target = 1.0 / target_scale
-            half_target = 0.5 * inv_target
-            tcx = min(max(z["cx"], half_target), 1.0 - half_target)
-            tcy = min(max(z["cy"], half_target), 1.0 - half_target)
-
-            # Perceptually uniform exponential magnification with straight-line
-            # edge-clamped center trajectory (mathematically inside [0, 1]^2
-            # for every p in [0, 1]).
-            eff_scale = target_scale ** p
-            inv_cur = 1.0 / eff_scale
-            denom = 1.0 - inv_target
-            alpha = (1.0 - inv_cur) / denom if denom > 1e-9 else p
-            cx = 0.5 + alpha * (tcx - 0.5)
-            cy = 0.5 + alpha * (tcy - 0.5)
-
-            half_cur = 0.5 * inv_cur
-            x0 = max(0.0, min(1.0 - inv_cur, cx - half_cur))
-            y0 = max(0.0, min(1.0 - inv_cur, cy - half_cur))
-            x1 = min(1.0, x0 + inv_cur)
-            y1 = min(1.0, y0 + inv_cur)
-            return (x0, y0, x1, y1, eff_scale)
-
-        return (0.0, 0.0, 1.0, 1.0, 1.0)
+            progress = _window_envelope(time, zoom["start"], zoom["end"], zoom["ease"])
+            scale = zoom["scale"] ** progress
+            target_scale = zoom["scale"]
+            # Interpolate center and crop together, staying within the source even at the edges.
+            travel = ((1 - 1 / scale) / (1 - 1 / target_scale)
+                      if target_scale > 1 else progress)
+            bounds = []
+            for extent, center in zip((base_w, base_h), zoom["center"].sample(time)):
+                half = extent / (2 * target_scale)
+                target = max(half, min(1 - half, center))
+                midpoint = 0.5 + (target - 0.5) * travel
+                bounds.append((midpoint - extent / (2 * scale), midpoint + extent / (2 * scale)))
+            return bounds[0][0], bounds[1][0], bounds[0][1], bounds[1][1], scale
+        return resting
 
     def _sample_card(
         self,
@@ -409,11 +403,11 @@ class Compositor:
     ) -> np.ndarray:
         """Sample the zoomed source region into (card_h, card_w, 3) uint8 BGR."""
         x0, y0, x1, y1, eff_scale = crop
-        cw, ch = self._card_w, self._card_h
+        cw, ch = self._window.content_width, self._window.content_height
         sw, sh = self.source_width, self.source_height
 
         # Fast path: no zoom active.
-        if eff_scale <= 1.0 + 1e-7:
+        if self._viewport == (1.0, 1.0) and eff_scale <= 1.0 + 1e-7:
             if sw == cw and sh == ch:
                 return image.copy()
             interp = cv2.INTER_AREA if (sw > cw or sh > ch) else cv2.INTER_CUBIC
@@ -458,7 +452,7 @@ class Compositor:
         if not self._spotlights:
             return card
 
-        active: list[tuple[dict[str, float], float]] = []
+        active: list[tuple[dict[str, Any], float]] = []
         max_env = 0.0
         max_dim = 0.0
         for sp in self._spotlights:
@@ -486,14 +480,17 @@ class Compositor:
         # Exact source-pixel coordinates for each column and row of the card.
         px = x0_px + self._card_u_norm * crop_w_px  # (card_w,)
         py = y0_px + self._card_v_norm * crop_h_px  # (card_h,)
-        px_per_out = 0.5 * (crop_w_px / float(self._card_w) + crop_h_px / float(self._card_h))
+        px_per_out = 0.5 * (crop_w_px / self._window.content_width + crop_h_px / self._window.content_height)
 
         openness: np.ndarray | None = None
         inv_max_env = 1.0 / max_env
 
         for sp, env in active:
-            qx = np.maximum(np.maximum(sp["x0"] - px, 0.0), px - sp["x1"])
-            qy = np.maximum(np.maximum(sp["y0"] - py, 0.0), py - sp["y1"])
+            x, y, w, h = sp["rect"].sample(time)
+            qx = np.maximum(np.maximum(x * self.source_width - px, 0.0),
+                            px - (x + w) * self.source_width)
+            qy = np.maximum(np.maximum(y * self.source_height - py, 0.0),
+                            py - (y + h) * self.source_height)
             dist = np.sqrt(qy[:, None] * qy[:, None] + qx[None, :] * qx[None, :])
 
             eff_feather = max(sp["feather_px"], px_per_out)
@@ -588,18 +585,22 @@ class Compositor:
             dst[i, 1] = cy_c + y1 * proj - 0.5
         return dst
 
-    def _composite_fly_in(self, card: np.ndarray, u: float) -> np.ndarray:
-        """Render the 3D perspective fly-in frame with dynamic soft shadow."""
-        fly_alpha = _smoothstep(u / _FLY_FADE_END) if _FLY_FADE_END > 0.0 else 1.0
-        if fly_alpha <= 0.0:
-            return self._bg_u8.copy()
+    def _pose_quad(self, quad, pose):
+        dx, dy, pitch, yaw, roll, scale, _ = pose
+        # Rotate a flat screen in local space, project once, then place it on the canvas.
+        center = np.array((self._card_x + (self._card_w - 1) / 2,
+                           self._card_y + (self._card_h - 1) / 2))
+        x, y = (quad - center).T
+        pitch, yaw, roll = map(math.radians, (pitch, yaw, roll))
+        y1, z1 = y * math.cos(pitch), y * math.sin(pitch)
+        x2 = x * math.cos(yaw) + z1 * math.sin(yaw)
+        z2 = -x * math.sin(yaw) + z1 * math.cos(yaw)
+        project = scale * self._focal / (self._focal + z2)
+        u = (math.cos(roll) * x2 - math.sin(roll) * y1) * project
+        v = (math.sin(roll) * x2 + math.cos(roll) * y1) * project
+        return (np.column_stack((u, v)) + center + [dx * self.width, dy * self.height]).astype(np.float32)
 
-        # Lateral entrance leads slightly ahead of rotation to rest, both settling
-        # smoothly with zero velocity at u = 1.
-        rem_pos = (1.0 - u) ** 2.6
-        rem_rot = (1.0 - u) ** 2.0
-
-        dst_quad = self._fly_in_quad(rem_pos, rem_rot)
+    def _composite_projected(self, card, dst_quad, elevation, opacity):
         homography = cv2.getPerspectiveTransform(self._src_quad, dst_quad)
 
         # Warp unmasked RGB with BORDER_REPLICATE so anti-aliased boundaries never
@@ -624,8 +625,8 @@ class Compositor:
         shadow = _compute_shadow_alpha(
             warped_alpha,
             self._min_canvas_dim,
-            elevation_extra=rem_pos,
-            opacity_scale=fly_alpha,
+            elevation_extra=elevation,
+            opacity_scale=opacity,
         )
         canvas = cv2.blendLinear(
             self._bg_u8,
@@ -634,7 +635,7 @@ class Compositor:
             shadow,
         )
 
-        eff_alpha = warped_alpha * fly_alpha if fly_alpha < 1.0 else warped_alpha
+        eff_alpha = warped_alpha * opacity if opacity < 1.0 else warped_alpha
         return cv2.blendLinear(warped_rgb, canvas, eff_alpha, 1.0 - eff_alpha)
 
     def frame(self, image: np.ndarray, time: float) -> np.ndarray:
@@ -650,7 +651,14 @@ class Compositor:
             image = np.clip(image, 0, 255).astype(np.uint8)
 
         t = float(time)
+        if self._overlays:
+            from .overlays import draw_canvas, draw_source
 
+            image = draw_source(image, self._overlays, t)
+            return draw_canvas(self._frame_card(self._source_effects.draw(image, t), t), self._overlays, t)
+        return self._frame_card(self._source_effects.draw(image, t), t)
+
+    def _frame_card(self, image: np.ndarray, t: float) -> np.ndarray:
         # Evaluate fly-in state first: if before flyIn.start, skip sampling entirely.
         fly_u: float | None = None
         if self._fly_in is not None:
@@ -667,8 +675,19 @@ class Compositor:
 
         crop = self._active_crop(t)
         card = self._sample_card(image, crop)
-        card = self._apply_spotlights(card, crop, t)
+        card = self._window.surround(self._apply_spotlights(card, crop, t))
 
+        if fly_u is None and self._poses is None:
+            return self._composite_resting(card)
+        elevation, opacity = 0.0, 1.0
         if fly_u is not None:
-            return self._composite_fly_in(card, fly_u)
-        return self._composite_resting(card)
+            elevation = (1.0 - fly_u) ** 2.6
+            opacity = _smoothstep(fly_u / _FLY_FADE_END)
+            quad = self._fly_in_quad(elevation, (1.0 - fly_u) ** 2)
+        else:
+            quad = self._src_quad + np.float32([self._card_x, self._card_y])
+        if self._poses:
+            pose = self._poses.sample(t)
+            quad = self._pose_quad(quad, pose)
+            opacity *= pose[-1]
+        return self._composite_projected(card, quad, elevation, opacity)

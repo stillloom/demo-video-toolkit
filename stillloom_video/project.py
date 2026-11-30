@@ -35,11 +35,11 @@ DEFAULT_EASE = 0.35
 DEFAULT_SPOTLIGHT_DIM = 0.64
 DEFAULT_SPOTLIGHT_FEATHER = 0.016
 
-_ROOT_KEYS = frozenset({"version", "source", "canvas", "flyIn", "zooms", "spotlights"})
-_CANVAS_KEYS = frozenset({"width", "height", "fps", "padding", "background", "radius"})
+_ROOT_KEYS = frozenset({"version", "source", "canvas", "flyIn", "zooms", "spotlights", "overlays", "cursor", "loupes", "poses"})
+_CANVAS_KEYS = frozenset({"width", "height", "fps", "padding", "background", "radius", "fit", "frame", "windowAspect"})
 _FLY_IN_KEYS = frozenset({"start", "duration", "from", "tilt"})
-_ZOOM_KEYS = frozenset({"start", "end", "scale", "center", "ease"})
-_SPOTLIGHT_KEYS = frozenset({"start", "end", "rect", "dim", "feather", "ease"})
+_ZOOM_KEYS = frozenset({"start", "end", "scale", "center", "ease", "keyframes"})
+_SPOTLIGHT_KEYS = frozenset({"start", "end", "rect", "dim", "feather", "ease", "keyframes"})
 
 _HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 _EPS = 1e-12
@@ -179,6 +179,13 @@ def _parse_canvas(raw: Any) -> dict[str, Any]:
 
     background = _parse_background(obj["background"]) if "background" in obj else list(DEFAULT_BACKGROUND)
 
+    frame = obj.get("frame", "plain")
+    if frame not in ("plain", "browser", "device"):
+        raise ValueError("canvas.frame must be plain, browser or device")
+    fit = obj.get("fit", "contain")
+    if fit not in ("contain", "cover"):
+        raise ValueError("canvas.fit must be contain or cover")
+
     max_radius = min(width, height) / 2.0
     if "radius" in obj:
         raw_radius = obj["radius"]
@@ -194,6 +201,10 @@ def _parse_canvas(raw: Any) -> dict[str, Any]:
         "padding": padding,
         "background": background,
         "radius": radius,
+        "fit": fit,
+        "frame": frame,
+        **({"windowAspect": _require_range(obj["windowAspect"], "canvas.windowAspect",
+                                         lo=.05, hi=20)} if "windowAspect" in obj else {}),
     }
 
 
@@ -256,6 +267,30 @@ def _parse_ease(obj: dict[str, Any], span: float, name: str) -> float:
     return min(ease, max_ease)
 
 
+def _parse_keys(obj, name, field, initial, start, end):
+    """A cue begins at its base target and can subsequently follow new targets."""
+    raw = obj.get("keyframes", [])
+    if not isinstance(raw, list):
+        raise ValueError(f"{name}.keyframes must be an array")
+    keys = []
+    previous = start
+    for index, item in enumerate(raw):
+        label = f"{name}.keyframes[{index}]"
+        item = _require_dict(item, label, frozenset({"at", field}))
+        at = _require_range(item.get("at"), f"{label}.at", lo=previous, lo_inclusive=False, hi=end)
+        values = item.get(field)
+        if not isinstance(values, list) or len(values) != len(initial):
+            raise ValueError(f"{label}.{field} requires {len(initial)} coordinates")
+        coords = [_require_range(v, f"{label}.{field}", lo=0, hi=1) for v in values]
+        if field == "rect":
+            x, y, w, h = coords
+            if min(w, h) <= 0 or x + w > 1 + _EPS or y + h > 1 + _EPS:
+                raise ValueError(f"{label}.rect must have positive area and stay inside the source")
+        keys.append({"at": at, field: coords})
+        previous = at
+    return keys
+
+
 def _parse_zooms(raw: Any) -> list[dict[str, Any]]:
     if not isinstance(raw, list):
         raise ValueError(f"zooms must be a JSON array, got {_type_name(raw)}")
@@ -292,6 +327,7 @@ def _parse_zooms(raw: Any) -> list[dict[str, Any]]:
                     "end": end,
                     "scale": scale,
                     "center": [cx, cy],
+                    "keyframes": _parse_keys(obj, name, "center", [cx, cy], start, end),
                     "ease": ease,
                 },
             )
@@ -357,6 +393,7 @@ def _parse_spotlights(raw: Any) -> list[dict[str, Any]]:
                 "start": start,
                 "end": end,
                 "rect": [x, y, w, h],
+                "keyframes": _parse_keys(obj, name, "rect", [x, y, w, h], start, end),
                 "dim": dim,
                 "feather": feather,
                 "ease": ease,
@@ -364,6 +401,68 @@ def _parse_spotlights(raw: Any) -> list[dict[str, Any]]:
         )
 
     return spotlights
+
+
+def _point(raw, label):
+    if not isinstance(raw, list) or len(raw) != 2:
+        raise ValueError(f"{label} must be [x, y]")
+    return [_require_range(v, label, lo=0, hi=1) for v in raw]
+
+
+def _parse_cursor(raw):
+    if raw is None:
+        return None
+    obj = _require_dict(raw, "cursor", frozenset({"start", "end", "size", "keyframes"}))
+    start, end, _ = _parse_time_interval(obj, "cursor")
+    keys = obj.get("keyframes")
+    if not isinstance(keys, list) or not keys:
+        raise ValueError("cursor.keyframes requires at least one point")
+    result = []
+    for idx, key in enumerate(keys):
+        label = f"cursor.keyframes[{idx}]"
+        key = _require_dict(key, label, frozenset({"at", "point", "click"}))
+        at = _require_range(key.get("at"), label + ".at", lo=start, hi=end)
+        if result and at <= result[-1]["at"]:
+            raise ValueError(f"{label}.at must increase")
+        click = key.get("click", False)
+        if not isinstance(click, bool):
+            raise ValueError(f"{label}.click must be a boolean")
+        result.append({"at": at, "point": _point(key.get("point"), label + ".point"), "click": click})
+    return {"start": start, "end": end, "keyframes": result,
+            "size": _require_range(obj.get("size", .045), "cursor.size", lo=.005, hi=.25)}
+
+
+def _parse_loupes(raw):
+    if not isinstance(raw, list):
+        raise ValueError("loupes must be an array")
+    cues = []
+    for idx, cue in enumerate(raw):
+        label = f"loupes[{idx}]"
+        cue = _require_dict(cue, label, frozenset({"start", "end", "center", "scale", "radius"}))
+        start, end, _ = _parse_time_interval(cue, label)
+        cues.append({"start": start, "end": end, "center": _point(cue.get("center"), label + ".center"),
+                     "radius": _require_range(cue.get("radius", .15), label + ".radius", lo=.01, hi=.5),
+                     "scale": _require_range(cue.get("scale", 2), label + ".scale", lo=1, hi=8)})
+    return cues
+
+
+def _parse_poses(raw):
+    if not isinstance(raw, list):
+        raise ValueError("poses must be an array")
+    props = {"x": (0, -2, 2), "y": (0, -2, 2), "pitch": (0, -75, 75),
+             "yaw": (0, -75, 75), "roll": (0, -180, 180),
+             "scale": (1, .05, 8), "opacity": (1, 0, 1)}
+    keys = []
+    for idx, key in enumerate(raw):
+        label = f"poses[{idx}]"
+        key = _require_dict(key, label, frozenset({"at", *props}))
+        at = _require_range(key.get("at"), label + ".at", lo=0)
+        if keys and at <= keys[-1]["at"]:
+            raise ValueError(f"{label}.at must increase")
+        values = {k: _require_range(key.get(k, default), label + "." + k, lo=lo, hi=hi)
+                  for k, (default, lo, hi) in props.items()}
+        keys.append({"at": at, **values})
+    return keys
 
 
 def load_project(path: Path) -> dict[str, Any]:
@@ -398,6 +497,10 @@ def load_project(path: Path) -> dict[str, Any]:
     zooms = _parse_zooms(root["zooms"]) if "zooms" in root else []
     spotlights = _parse_spotlights(root["spotlights"]) if "spotlights" in root else []
 
+    overlays = []
+    if "overlays" in root:
+        from .overlays import parse_overlays
+        overlays = parse_overlays(root["overlays"])
     return {
         "version": version,
         "source": source,
@@ -405,6 +508,10 @@ def load_project(path: Path) -> dict[str, Any]:
         "flyIn": fly_in,
         "zooms": zooms,
         "spotlights": spotlights,
+        "overlays": overlays,
+        "cursor": _parse_cursor(root.get("cursor")),
+        "loupes": _parse_loupes(root.get("loupes", [])),
+        "poses": _parse_poses(root.get("poses", [])),
     }
 
 
@@ -422,16 +529,22 @@ def validate_duration(project: dict[str, Any], duration: float) -> None:
                 f"flyIn ends at {fly_end:g}s, past source duration {total:g}s"
             )
 
-    for idx, zoom in enumerate(project.get("zooms", [])):
-        end = _require_number(zoom["end"], f"zooms[{idx}].end")
-        if end > total + _EPS:
-            raise ValueError(
-                f"zooms[{idx}] ends at {end:g}s, past source duration {total:g}s"
-            )
+    if project.get("poses") and project["poses"][-1]["at"] > total + _EPS:
+        raise ValueError("last pose is past the source duration")
+    if project.get("cursor") and project["cursor"]["end"] > total + _EPS:
+        raise ValueError("cursor ends past the source duration")
 
-    for idx, spot in enumerate(project.get("spotlights", [])):
-        end = _require_number(spot["end"], f"spotlights[{idx}].end")
-        if end > total + _EPS:
-            raise ValueError(
-                f"spotlights[{idx}] ends at {end:g}s, past source duration {total:g}s"
-            )
+    for group in ("zooms", "spotlights", "overlays", "loupes"):
+        for idx, effect in enumerate(project.get(group, [])):
+            end = _require_number(effect["end"], f"{group}[{idx}].end")
+            if end > total + _EPS:
+                raise ValueError(f"{group}[{idx}] ends at {end:g}s, past source duration {total:g}s")
+
+
+def source_plate(project: dict[str, Any], media: dict[str, Any]) -> dict[str, Any]:
+    """Display raw source pixels at the timeline frame rate, without edit layers."""
+    return {"version": 1, "source": project["source"],
+            "canvas": {"width": media["width"] + media["width"] % 2,
+                       "height": media["height"] + media["height"] % 2,
+                       "fps": project["canvas"]["fps"], "radius": 0, "padding": 0,
+                       "background": ["#000000", "#000000"]}}
