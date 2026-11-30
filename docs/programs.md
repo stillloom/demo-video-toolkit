@@ -49,3 +49,5 @@ subtitle_y = interpolate(seconds, [0, .35, 2.5], [490, 450, 450])
 ```
 
 Check a frame at the start, the first interior hold, the reveal and the end. For a small moving target, inspect the frame at the actual click and the first frame showing the outcome. Use these checks to choose type size, easing and pacing for the content.
+
+To use a generated soundtrack without editing the program, pass `--audio score.wav` to `program`, `html` or `compose`. For a complete example that assembles clips from all three interfaces, use the installed examples directory returned by `stillloom-video guide` and run `python make_reel.py -o reel.mp4` there.

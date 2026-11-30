@@ -14,7 +14,9 @@ def _directory(name):
 def guide(topic: str | None = None) -> dict:
     guides = {p.stem: p for p in _directory("docs").glob("*.md")}
     if topic is None:
-        return {"topics": sorted(guides)}
+        examples = _directory("examples")
+        return {"topics": sorted(guides), "examples_directory": str(examples),
+                "examples": sorted(p.name for p in examples.iterdir() if p.is_file())}
     if topic not in guides:
         raise ValueError(f"unknown guide {topic!r}; available topics: {', '.join(sorted(guides))}")
     return {"topic": topic, "markdown": guides[topic].read_text("utf-8")}
@@ -67,10 +69,8 @@ def save_document(path: Path, document: dict, kind: str) -> dict:
         if kind in loaders:
             loaders[kind](staged)
         elif kind == "composition":
-            from .composition import compile_composition
-            _, frame = compile_composition(staged)
-            if hasattr(frame, "close"):
-                frame.close()
+            from .composition import load_composition
+            load_composition(staged)
         elif kind == "graph" and not document.get("filter"):
             raise ValueError("graph requires a filter program")
         elif kind == "soundtrack":

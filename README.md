@@ -2,9 +2,9 @@
 
 An end-to-end open-source video editing toolkit for AI agents. Start with footage, a browser workflow or an empty canvas. Cut and join clips, animate layered artwork, mix a soundtrack, inspect individual frames and encode the result locally. Claude Code, Cursor, Codex and other agents can use the same files and commands.
 
-[Watch a narrated screen demo](examples/weekly-launch.mp4) · [Edit its timeline](examples/weekly-launch.json) · [See feature coverage](docs/coverage.md)
+[Watch the four-scene reel](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4) · [Rebuild the reel](examples/make_reel.py) · [Watch a narrated screen demo](examples/weekly-launch.mp4) · [Edit its timeline](examples/weekly-launch.json) · [See feature coverage](docs/coverage.md)
 
-[![An original four-color wave animation rendered by a Python agent program](examples/wave-preview.png)](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/wave-study.mp4)
+[![Four frames from the reel showing animated type, procedural waves, orbital telemetry and a recorded confirmation](examples/reel-preview.jpg)](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4)
 
 ## Choose how to author
 
@@ -41,7 +41,8 @@ stillloom-video join opening.mp4 result.mp4 --transition fade --duration .3 -o f
 With uv, FFmpeg and ffprobe installed, add the plugin in Claude Code:
 
 ```text
-/plugin install stillloom-video --marketplace stillloom/demo-video-toolkit
+/plugin marketplace add stillloom/demo-video-toolkit
+/plugin install stillloom-video@stillloom
 ```
 
 For a CLI or MCP client, install from a clone and start with the bundled scenario:

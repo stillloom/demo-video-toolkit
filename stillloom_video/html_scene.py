@@ -481,8 +481,11 @@ def open_html(path: Path, width: int, height: int, fps: float) -> HtmlScene:
         context = browser.new_context(
             viewport={"width": out_w, "height": out_h},
             device_scale_factor=1,
-            extra_http_headers={_TOKEN_HEADER: server.token},
         )
+        def local_request(route):
+            route.continue_(headers={**route.request.headers, _TOKEN_HEADER: server.token})
+
+        context.route(f"http://127.0.0.1:{server.port}/**", local_request)
         page = context.new_page()
         page.add_init_script(_INIT_SCRIPT)
 

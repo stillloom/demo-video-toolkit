@@ -28,5 +28,6 @@ packages = ["stillloom_video"]
 
 [tool.setuptools.data-files]
 "share/stillloom-video/docs" = ["docs/*.md"]
-"share/stillloom-video/examples" = ["examples/*.py", "examples/*.html", "examples/*composition.json", "examples/*soundtrack.json", "examples/title-plate.graph.json"]
+"share/stillloom-video/examples" = ["examples/*.py", "examples/*.html", "examples/*.json", "examples/*.mp4", "examples/*.wav", "examples/*.txt"]
+"share/stillloom-video/research/fixture" = ["research/fixture/settings.html"]
 "share/stillloom-video/skills/stillloom-video" = ["skills/stillloom-video/SKILL.md"]

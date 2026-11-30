@@ -1190,7 +1190,7 @@ class _FileClipReader:
 
 
 class _DuckingFollower:
-    """Smooth hop-interpolated attack/release sidechain ducking follower."""
+    """Block-size-invariant smooth attack/release sidechain ducking follower."""
 
     def __init__(self, ducking: dict[str, Any], sample_rate: int) -> None:
         self.amount: float = ducking["amount"]
@@ -1198,46 +1198,54 @@ class _DuckingFollower:
         self.attack: float = ducking["attack"]
         self.release: float = ducking["release"]
         self.sample_rate: int = sample_rate
-        self.hop: int = max(1, round(0.002 * sample_rate))
-        self.gain_state: float = 1.0
+        self.hop: int = max(1, round(0.001 * sample_rate))
+        # 10 ms 1-pole RMS envelope follower (exact across arbitrary block splits).
+        self._env_pole: float = math.exp(-1.0 / max(1.0, 0.010 * sample_rate))
+        self._env_sq: float = 0.0
+        dt = self.hop / float(sample_rate)
+        self._attack_coeff: float = 1.0 - math.exp(-dt / self.attack)
+        self._release_coeff: float = 1.0 - math.exp(-dt / self.release)
+        self._seg_start_gain: float = 1.0
+        self._seg_end_gain: float = 1.0
+        self._hop_offset: int = 0
 
     def compute_gain(self, sidechain: np.ndarray) -> np.ndarray:
         n = sidechain.shape[0]
         if n == 0 or self.amount <= 0.0:
             return np.ones(n, dtype=np.float64)
 
-        curve = np.empty(n, dtype=np.float64)
-        gain = self.gain_state
+        power = np.mean(sidechain * sidechain, axis=1)
+        env_sq, self._env_sq = _iir1_chunked(
+            power * (1.0 - self._env_pole), self._env_pole, self._env_sq
+        )
+        rms = np.sqrt(np.maximum(env_sq, 0.0))
         thr = self.threshold
         amt = self.amount
-        sr = float(self.sample_rate)
+        target_arr = 1.0 - amt * np.clip((rms - thr) / thr, 0.0, 1.0)
 
+        curve = np.empty(n, dtype=np.float64)
+        hop = self.hop
+        inv_hop = 1.0 / float(hop)
         pos = 0
+
         while pos < n:
-            end = min(pos + self.hop, n)
-            seg = sidechain[pos:end]
-            rms = float(math.sqrt(float(np.mean(seg * seg))))
-            if rms <= thr:
-                target = 1.0
-            elif rms >= 2.0 * thr:
-                target = 1.0 - amt
-            else:
-                target = 1.0 - amt * ((rms - thr) / thr)
+            if self._hop_offset == 0:
+                target = float(target_arr[pos])
+                prev = self._seg_end_gain
+                coeff = self._attack_coeff if target < prev else self._release_coeff
+                self._seg_start_gain = prev
+                self._seg_end_gain = prev + coeff * (target - prev)
 
-            dt = (end - pos) / sr
-            tau = self.attack if target < gain else self.release
-            coeff = 1.0 - math.exp(-dt / tau)
-            next_gain = gain + coeff * (target - gain)
+            take = min(hop - self._hop_offset, n - pos)
+            start_g = self._seg_start_gain
+            delta_g = self._seg_end_gain - start_g
+            steps = np.arange(
+                self._hop_offset + 1, self._hop_offset + take + 1, dtype=np.float64
+            )
+            curve[pos : pos + take] = start_g + delta_g * (steps * inv_hop)
+            self._hop_offset = (self._hop_offset + take) % hop
+            pos += take
 
-            seg_len = end - pos
-            if seg_len == 1:
-                curve[pos] = next_gain
-            else:
-                curve[pos:end] = np.linspace(gain, next_gain, seg_len, dtype=np.float64)
-            gain = next_gain
-            pos = end
-
-        self.gain_state = gain
         return curve
 
 

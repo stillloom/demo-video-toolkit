@@ -12,3 +12,15 @@ jobs:
       - run: python -m pip install -e '.[capture,mcp]'
       - run: python -m playwright install --with-deps chromium
       - run: python -m unittest discover -s tests -v
+      - name: Use the installed wheel outside the checkout
+        run: |
+          python -m pip wheel --no-deps -w "$RUNNER_TEMP/dist" .
+          python -m pip install --no-deps --force-reinstall "$RUNNER_TEMP"/dist/*.whl
+          cd "$RUNNER_TEMP"
+          stillloom-video guide direction
+          stillloom-video new composition -o composition.json
+          stillloom-video compose composition.json --at 0.5 -o composition.png
+          stillloom-video new soundtrack -o score.json
+          stillloom-video mix score.json -o score.wav
+          stillloom-video new python -o scene.py
+          stillloom-video program scene.py --at 0.5 -o frame.png

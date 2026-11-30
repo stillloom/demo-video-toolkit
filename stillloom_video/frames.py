@@ -156,7 +156,7 @@ def render_frames(frame: Frame, output: Path, *, width: int, height: int, fps, d
             "frames": total, "duration": float(total / rate), "has_audio": audio is not None}
 
 
-def render_program(program: Path, output: Path, at: float | None = None) -> dict:
+def render_program(program: Path, output: Path, at: float | None = None, *, audio: Path | None = None) -> dict:
     """Execute an explicitly supplied local Python authoring program with VIDEO and frame."""
     program = Path(program).resolve(strict=True)
     if output.exists() and output.samefile(program):
@@ -168,21 +168,29 @@ def render_program(program: Path, output: Path, at: float | None = None) -> dict
         if not isinstance(config, dict) or not callable(frame):
             raise ValueError("a video program must define VIDEO and frame(index, seconds)")
         config = config.copy()
-        if config.get("audio"):
+        if audio is not None:
+            config["audio"] = audio.resolve(strict=True)
+        elif config.get("audio"):
             config["audio"] = program.parent / config["audio"]
         return render_frames(frame, output, at=at, **config)
     finally:
         sys.path.remove(str(program.parent))
 
 
-def compose(path: Path, output: Path, at: float | None = None) -> dict:
+def compose(path: Path, output: Path, at: float | None = None, audio: Path | None = None) -> dict:
     from .composition import compile_composition
     if output.exists() and output.samefile(path):
         raise ValueError("output cannot overwrite the composition")
     spec, frame = compile_composition(path)
     try:
-        return render_frames(frame, output, at=at, **{k: spec[k] for k in
-                             ("width", "height", "fps", "duration", "audio") if k in spec})
+        if output.exists():
+            assets = [layer.get(k) for layer in spec["layers"] for k in ("src", "font")]
+            if any(asset and output.samefile(asset) for asset in assets):
+                raise ValueError("output cannot overwrite a composition asset")
+        settings = {k: spec[k] for k in ("width", "height", "fps", "duration", "audio") if k in spec}
+        if audio is not None:
+            settings["audio"] = audio
+        return render_frames(frame, output, at=at, **settings)
     finally:
         if hasattr(frame, "close"):
             frame.close()
