@@ -1,0 +1,80 @@
+stillloom_video/library.py
+  s_e22392deba8098::t_e9240d79643fa8 17-19
+  s_e22392deba8098::t_f452c7b848eecc 72-73
+docs/composition.md
+  s_e22392deba8098::t_aa403fc20583c2 128,226
+  s_64fbad02629d06::t_9cff49091aa565 1-127,129-225
+pyproject.toml
+  s_e22392deba8098::t_e9240d79643fa8 31-32
+stillloom_video/mixer.py
+  s_7364160bae70aa::t_9a592838a5b6f2 1193,1201-1210,1217-1221,1224,1226-1228,1230,1232-1247
+  s_7364160bae70aa::t_9982c277df49ad 1248
+docs/verify.md
+  s_e22392deba8098::t_9cb8d8dfd2a545 167-168
+.github/workflows/test.yml
+  s_e22392deba8098::t_9cb8d8dfd2a545 15-26
+examples/make_reel.py
+  s_e22392deba8098::t_a0f32227abd669 1-23,25-43
+  s_e22392deba8098::t_a9cfdc47127a4c 24
+examples/composition.json
+  s_e22392deba8098::t_a9cfdc47127a4c 84,123,146,184,317
+  s_64fbad02629d06::t_a4000f1ea20b00 419-421
+  s_64fbad02629d06::t_98efe3ac8a669e 1-83,85-104,106,108-109,112-122,124-129,131-143,145,147-153,156-183,185-316,318-418,422-425
+  s_64fbad02629d06::t_c7ff18dd70c2a5 105,107,110-111,130,144,154-155
+README.md
+  s_e22392deba8098::t_a9cfdc47127a4c 5
+  s_e22392deba8098::t_414f958e6dbe2d 7
+  s_e22392deba8098::t_aa403fc20583c2 44-45
+tests/test_mixer.py
+  s_7364160bae70aa::t_a342db92a43877 916-918
+  s_7364160bae70aa::t_a36e1834a5ea65 685-689,711
+  s_7364160bae70aa::t_cffcc24f6bd0c6 233-259
+  s_7364160bae70aa::t_92f395078303e4 1-232,260-356,379-524,558-563,565-575,586-594,597,601,603-684,690-710,712-719,721-724,727-915,919-954
+  s_7364160bae70aa::t_8a3f53418a9ac8 720,725-726
+  s_7364160bae70aa::t_304aa504e04107 357-378
+  s_7364160bae70aa::t_32062d60cb28e0 525-557,564,576-585,595-596,598-600,602
+docs/programs.md
+  s_e22392deba8098::t_e9240d79643fa8 52-53
+stillloom_video/composition.py
+  s_64fbad02629d06::t_9034446471a7ac 1086
+  s_64fbad02629d06::t_fd03a2cab06117 1-50,52-681,702-704,706-723,725-734,736-754,756-795,797-1085,1087-1752,1754-1755,1757-1759,1761-2512
+  s_e22392deba8098::t_f452c7b848eecc 51,682-701,705,724,735,755,796,1753,1756,1760
+stillloom_video/cli.py
+  s_e22392deba8098::t_f452c7b848eecc 139,199,202
+stillloom_video/frames.py
+  s_e22392deba8098::t_f452c7b848eecc 159,171-173,180,186-193
+stillloom_video/html_scene.py
+  s_e22392deba8098::t_9eec241adf6c86 485-488
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "dba7cf8cbf55797aec990a58eba0fd5d51a34eea",
+  "prompts": {},
+  "sessions": {
+    "s_64fbad02629d06": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-7d58d1a7-d290-4d9b-88dc-189f815cdb27",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_7364160bae70aa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-683a05c3-30dd-4e23-96a4-438dbe35258d",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
