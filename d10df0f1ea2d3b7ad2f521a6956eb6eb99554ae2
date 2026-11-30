@@ -1,0 +1,168 @@
+docs/html.md
+  s_18b7635af587e9::t_f7f1d10ccd4cf2 1-109
+examples/soundtrack.json
+  s_7364160bae70aa::t_804846c01fe7b4 1-122
+examples/title-plate.graph.json
+  s_e22392deba8098::t_eb724ffa9f9fa5 1-11
+docs/programs.md
+  s_e22392deba8098::t_7f27eb0ddb58cf 1-37
+  s_e22392deba8098::t_bf3ff16587d094 38-51
+stillloom_video/mcp_server.py
+  s_e22392deba8098::t_debfc30e92ac99 262-270
+  s_e22392deba8098::t_3e3c22c14e322a 239-240
+  s_e22392deba8098::t_a95d7500909e8e 234-235
+  s_e22392deba8098::t_8b33d670328dc3 236-238
+  s_e22392deba8098::t_d004439fc809c0 232-233
+  s_e22392deba8098::t_36dc21a212d67e 241-257
+  s_e22392deba8098::t_7f27eb0ddb58cf 258-261
+examples/wave_study.py
+  s_ccbea58d1ea3c1::t_d2432538c2feff 1-39
+docs/agents.md
+  s_e22392deba8098::t_36dc21a212d67e 152-157
+  s_e22392deba8098::t_debfc30e92ac99 158-159
+stillloom_video/motion.py
+  s_e22392deba8098::t_bf3ff16587d094 1-59
+stillloom_video/audio.py
+  s_696c6e5cb749be::t_b35b83c9f6b1e8 530
+  s_696c6e5cb749be::t_1e657f67e5fde8 416-445,487
+  s_696c6e5cb749be::t_fd6ec63dbca39b 1-53,55,57,60-415,446-486,488-529,531-671
+  s_696c6e5cb749be::t_9ed69dc131c26e 54,56,58-59
+examples/orbit.html
+  s_18b7635af587e9::t_d1af322336209d 112-116
+  s_18b7635af587e9::t_e84e9e27055ea2 325-326,330-331
+  s_18b7635af587e9::t_c3c8e28c171a60 209-210,217,219-220,229,231-232,241,243-244,253,255-256
+  s_18b7635af587e9::t_4039676b95dead 453,456,466
+  s_18b7635af587e9::t_e9393a303b6def 1-111,117-208,211-216,218,221-228,230,233-240,242,245-252,254,257-324,327-329,332-452,454-455,457-465,467-645
+docs/audio.md
+  s_696c6e5cb749be::t_600d75d5241509 1-113
+stillloom_video/analyze.py
+  s_e22392deba8098::t_a95d7500909e8e 1-59
+skills/stillloom-video/SKILL.md
+  s_e22392deba8098::t_5e87cba44f821a 12
+  s_e22392deba8098::t_bad11d6ce7763f 3,10-11,13
+pyproject.toml
+  s_e22392deba8098::t_eb724ffa9f9fa5 31
+  s_e22392deba8098::t_7f27eb0ddb58cf 28-30,32
+  s_e22392deba8098::t_a7769fca3ab532 7-8
+README.md
+  s_e22392deba8098::t_c6159502da68cb 7-8
+  s_e22392deba8098::t_a5295ff7ae8cf0 1,3,5-6,9-37
+tests/test_html_scene.py
+  s_18b7635af587e9::t_a70b76bdb68895 1-377
+docs/graphs.md
+  s_e22392deba8098::t_3e3c22c14e322a 1-13
+stillloom_video/library.py
+  s_e22392deba8098::t_5e87cba44f821a 76-78
+  s_e22392deba8098::t_7f27eb0ddb58cf 1-24,26-32
+  s_e22392deba8098::t_36dc21a212d67e 33-75,79-83
+  s_e22392deba8098::t_5c2e1b2f4a392a 25
+stillloom_video/frames.py
+  s_e22392deba8098::t_01e5a7b7795ae3 1-4,6-50,68-151,153-188
+  s_e22392deba8098::t_decf31432046fd 5,51-67,152
+  s_7364160bae70aa::t_cfff5fd3ca5aec 189-202
+docs/edit.md
+  s_e22392deba8098::t_6d5033fadcb46f 14-15
+  s_e22392deba8098::t_ad4c3d46ec1a4b 1-13
+stillloom_video/cli.py
+  s_e22392deba8098::t_a95d7500909e8e 96-100,169-172
+  s_e22392deba8098::t_eb724ffa9f9fa5 132
+  s_7364160bae70aa::t_cfff5fd3ca5aec 134-148,196-205
+  s_e22392deba8098::t_d004439fc809c0 91-95,166-168,289
+  s_e22392deba8098::t_8b33d670328dc3 101-113,173-178
+  s_e22392deba8098::t_7f27eb0ddb58cf 22-23,129-131,133,190-195
+  s_e22392deba8098::t_3e3c22c14e322a 114-128,179-189
+docs/mixer.md
+  s_7364160bae70aa::t_c02db1514e78b3 1-195
+tests/test_frames.py
+  s_e22392deba8098::t_bf3ff16587d094 73-81
+  s_e22392deba8098::t_0dbd478dc0920a 1-72
+stillloom_video/mixer.py
+  s_7364160bae70aa::t_2c510359287d4e 1-1464,1466-1467,1469-1662
+  s_7364160bae70aa::t_40592570ba8851 1465,1468
+stillloom_video/capture.py
+  s_26218f2c0e2d0f::t_3e8a03624ac3ea 1169-1173
+  s_26218f2c0e2d0f::t_268fde43ddda5f 1213,1240,1255,1303,1348,1374
+stillloom_video/edit.py
+  s_e22392deba8098::t_8b33d670328dc3 1-66
+tests/test_capture.py
+  s_26218f2c0e2d0f::t_38af49e2f3f195 1-382,385,387,391-392,398-600
+  s_26218f2c0e2d0f::t_769042d38fc551 383-384,386,388-390,393-397
+stillloom_video/html_scene.py
+  s_18b7635af587e9::t_2e9c6cdab8e309 1-534
+stillloom_video/graph.py
+  s_e22392deba8098::t_3e3c22c14e322a 1-64
+docs/direction.md
+  s_e22392deba8098::t_5e87cba44f821a 1-14
+tests/test_audio.py
+  s_696c6e5cb749be::t_86ade7647b962c 1-12,14-535,589-591
+  s_696c6e5cb749be::t_41cca894656195 13
+  s_696c6e5cb749be::t_ad51e9cfcee1b7 536-588
+stillloom_video/compare.py
+  s_e22392deba8098::t_d004439fc809c0 1-47
+stillloom_video/__init__.py
+  s_e22392deba8098::t_01e5a7b7795ae3 2-5
+examples/split-screen.graph.json
+  s_e22392deba8098::t_3e3c22c14e322a 1-14
+.claude-plugin/plugin.json
+  s_e22392deba8098::t_ede41eb5aee88e 3-4
+docs/coverage.md
+  s_e22392deba8098::t_0186ddd1a23b3c 7-8,10,12,19-23
+examples/score.soundtrack.json
+  s_e22392deba8098::t_fbced109cdc2a9 1-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "d10df0f1ea2d3b7ad2f521a6956eb6eb99554ae2",
+  "prompts": {},
+  "sessions": {
+    "s_18b7635af587e9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-68ed3253-72c4-4228-a6e6-014ef703cc93",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_26218f2c0e2d0f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4cff860a-1ad3-49b7-b765-5cfba383067c",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_696c6e5cb749be": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-c0042791-bb79-4f30-a5be-9f6d0e270fdc",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_7364160bae70aa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-683a05c3-30dd-4e23-96a4-438dbe35258d",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_ccbea58d1ea3c1": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f699a0ff-8803-4b88-b94d-514dd579efb6",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}

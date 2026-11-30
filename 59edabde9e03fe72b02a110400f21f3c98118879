@@ -1,0 +1,78 @@
+tests/test_frames.py
+  s_e22392deba8098::t_0e1784efdb5ad3 56-77
+launch/product-hunt/film.py
+  s_e22392deba8098::t_4d2aad5c6bf79c 429,435-438,449
+  s_7475d2e0b91d49::t_d14753908e1565 221,227-228,230-233
+  s_7475d2e0b91d49::t_d59743ef88c5c9 823,829-832
+  s_7475d2e0b91d49::t_346e735778fa8a 505-511
+  s_7475d2e0b91d49::t_aa9d7754535190 1-220,222-226,229,234-428,430-434,439-448,450-504,512-536,541-758,760-822,824-828,833-1021,1026,1028,1031,1033-1087,1094-1515
+  s_7475d2e0b91d49::t_010774c9f57473 759
+  s_7475d2e0b91d49::t_6df2d26df071fe 1022-1025,1027,1029-1030,1032
+  s_7475d2e0b91d49::t_8780964d117613 1088-1093
+  s_e22392deba8098::t_0c80832b441748 537-540
+stillloom_video/recipe.py
+  s_e22392deba8098::t_ab24caeb9cb3ee 13-14,44-62,69-70,80-84
+stillloom_video/cli.py
+  s_e22392deba8098::t_e72942be1eabba 175-176,271-272
+docs/recipes.md
+  s_e22392deba8098::t_ab24caeb9cb3ee 31
+docs/agents.md
+  s_e22392deba8098::t_0e1784efdb5ad3 170-171
+launch/product-hunt/film.vtt
+  s_7475d2e0b91d49::t_48338d017554b6 1-31
+  s_e22392deba8098::t_7a82be8f4b60cb 32-33
+docs/programs.md
+  s_e22392deba8098::t_e72942be1eabba 54-69
+stillloom_video/frames.py
+  s_e22392deba8098::t_e72942be1eabba 4,160-162,166-167,170-194
+launch/product-hunt/score.soundtrack.json
+  s_7475d2e0b91d49::t_fd0e5523ec4134 1-6,8-585
+  s_7475d2e0b91d49::t_2b22d3a540fbcf 7
+launch/product-hunt/gallery.py
+  s_b988cf3b053ded::t_0eab8b65a9528e 198-202,205,215-216,224-226,228-230,232-234,236-239
+  s_b988cf3b053ded::t_815badd89ed64a 472,481,483-493,530,538-549,552,559,566,585-590
+  s_b988cf3b053ded::t_34b5c85e2c6d1c 1-197,203-204,206-214,217-223,227,231,235,240-331,334-338,348-349,367-388,390-391,393-471,473-480,482,494-529,531-537,550-551,553-558,560-565,567-584,591-647,649-652,655-657,663-666,679-699,701-704,706-720,724-725,728,730-732,735-814,816-817,819,823-950
+  s_b988cf3b053ded::t_29d7fb4362f928 648,653-654,658-662,667-678,700,705,721-723,733-734
+  s_b988cf3b053ded::t_9455efa57cee06 815,818,820-822
+  s_b988cf3b053ded::t_8221237bd34e5c 726-727,729
+  s_b988cf3b053ded::t_bdf1c4af13019a 332-333,339-347,350-366,389,392
+launch/product-hunt/listing.md
+  s_e22392deba8098::t_ebae9dbbc77bd6 1-29
+launch/product-hunt/README.md
+  s_e22392deba8098::t_6da6fe092e1ec0 1-4,6,9-10,12-13
+  s_e22392deba8098::t_0e1784efdb5ad3 5,7-8,11,14-18
+launch/product-hunt/teasers.py
+  s_e22392deba8098::t_1228703b8f0bcf 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "59edabde9e03fe72b02a110400f21f3c98118879",
+  "prompts": {},
+  "sessions": {
+    "s_7475d2e0b91d49": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-ffb49dda-c5d8-48f0-882e-60b2e81d1cd7",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_b988cf3b053ded": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-88c8a1ed-b0d3-4184-8bc8-16d4d6b7fe2a",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}

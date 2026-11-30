@@ -1,0 +1,47 @@
+stillloom_video/composition.py
+  s_e22392deba8098::t_e0b15bf626a2cc 51,136,1631,1747,1948,2460
+stillloom_video/cli.py
+  s_e22392deba8098::t_804a8ba863bbc6 161-163,167,202-217
+  s_e22392deba8098::t_2738d522561b31 157-160
+stillloom_video/mcp_server.py
+  s_e22392deba8098::t_804a8ba863bbc6 279-282
+  s_e22392deba8098::t_8dd922735c7496 275-278
+skills/stillloom-video/SKILL.md
+  s_e22392deba8098::t_804a8ba863bbc6 139-140
+stillloom_video/blend.py
+  s_e22392deba8098::t_e0b15bf626a2cc 1-41
+stillloom_video/library.py
+  s_e22392deba8098::t_e0b15bf626a2cc 57,77-79
+  s_e22392deba8098::t_639a790c799acb 27-28
+docs/recipes.md
+  s_e22392deba8098::t_804a8ba863bbc6 1-49
+README.md
+  s_e22392deba8098::t_804a8ba863bbc6 30-38
+tests/test_recipe.py
+  s_e22392deba8098::t_c81f40cf511c50 1-72
+docs/composition.md
+  s_e22392deba8098::t_e0b15bf626a2cc 116-117
+stillloom_video/recipe.py
+  s_e22392deba8098::t_27d394c6c60fd8 1-10,13-98,101-114,118-161,163-168,174-200
+  s_e22392deba8098::t_804a8ba863bbc6 11-12,99-100,115-117,162,169-173
+examples/review.recipe.json
+  s_e22392deba8098::t_385f1a1d1c7505 1-9
+examples/social.recipe.json
+  s_e22392deba8098::t_ba3827a906681b 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "fd76970165e100e00f03bd5058557325ebaa2833",
+  "prompts": {},
+  "sessions": {
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}

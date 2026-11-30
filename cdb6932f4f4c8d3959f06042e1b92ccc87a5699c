@@ -1,0 +1,68 @@
+examples/weekly-summary.capture.json
+  s_ccbea58d1ea3c1::t_f763cd8d192348 1-54
+docs/overlays.md
+  s_ccbea58d1ea3c1::t_598be9a25a7327 1-221
+docs/capture.md
+  s_26218f2c0e2d0f::t_2914609f63667a 1-176
+tests/test_presenter.py
+  s_1c46fea9afa337::t_ac7765f76bf564 543-571
+stillloom_video/sequence.py
+  s_696c6e5cb749be::t_665bb8c4800d55 22-29
+tests/test_overlays.py
+  s_ccbea58d1ea3c1::t_070bbbf5157756 1-208,211-215,218-466,474-481
+  s_ccbea58d1ea3c1::t_164f64b35d4486 209-210,216-217
+  s_ccbea58d1ea3c1::t_91d64940bcfbf5 467-473
+stillloom_video/capture.py
+  s_26218f2c0e2d0f::t_501b2f4fffc4fd 1-1278,1281-1300,1303-1503
+  s_26218f2c0e2d0f::t_5901fd89f92e25 1279-1280,1301-1302
+tests/test_sequence.py
+  s_e22392deba8098::t_4b5377c5bc4e49 600-603
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "cdb6932f4f4c8d3959f06042e1b92ccc87a5699c",
+  "prompts": {},
+  "sessions": {
+    "s_1c46fea9afa337": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a6894b25-b481-4c9e-988f-e9460e104903",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_26218f2c0e2d0f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-4cff860a-1ad3-49b7-b765-5cfba383067c",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_696c6e5cb749be": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-c0042791-bb79-4f30-a5be-9f6d0e270fdc",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_ccbea58d1ea3c1": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f699a0ff-8803-4b88-b94d-514dd579efb6",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}

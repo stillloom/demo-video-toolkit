@@ -1,0 +1,79 @@
+tests/test_project.py
+  s_e22392deba8098::t_4e6599695b5119 1-16,18-30
+  s_e22392deba8098::t_d11b8b48b5e19e 17
+tests/test_effects.py
+  s_e22392deba8098::t_74ff9f1022dc7a 1-51
+  s_e22392deba8098::t_fceaf7ba1a008a 52-66
+stillloom_video/project.py
+  s_e22392deba8098::t_d11b8b48b5e19e 87-90
+  s_8b9a7a7b5f84ad::t_34600c505172eb 1-86,91-437
+tests/test_render.py
+  s_e22392deba8098::t_cae6aaa1c055d9 1-64,82-89
+  s_e22392deba8098::t_1e807b81bda9ea 65-81
+stillloom_video/compositor.py
+  s_f8e679a4d93116::t_6d98e6e97a6e8f 255-256,262,271,273,277-280,299
+  s_f8e679a4d93116::t_858c9ed846941d 257-258
+  s_f8e679a4d93116::t_c1e25c20bf159c 514-516
+  s_f8e679a4d93116::t_3362d7fd7f8c6d 536-541
+  s_f8e679a4d93116::t_5b949e1edeafaa 630-635,638
+  s_f8e679a4d93116::t_b86ebbba4ee66d 1-254,259-261,263-270,272,274-276,281-298,300-513,517-535,542-629,636-637,639-674
+README.md
+  s_e22392deba8098::t_27c08ba8470969 3,5,7-19,26-30,32-33,35-47
+  s_5e4bc09486ed9b::t_93690702496c34 20-25
+  s_e22392deba8098::t_827e5056e64af1 31,34
+stillloom_video/cli.py
+  s_e22392deba8098::t_827e5056e64af1 37-80
+  s_e22392deba8098::t_bcbc0e11b76367 1-36,81-92
+stillloom_video/media.py
+  s_5e4bc09486ed9b::t_654e889314b9c8 1-882
+examples/settings.json
+  s_e22392deba8098::t_cae6aaa1c055d9 1-21
+.gitignore
+  s_e22392deba8098::t_b84b62b7ad540d 1-5
+pyproject.toml
+  s_e22392deba8098::t_f8c1f82f020dc6 1-21
+stillloom_video/__init__.py
+  s_e22392deba8098::t_ed8a0f90569fc3 1
+stillloom_video/__main__.py
+  s_e22392deba8098::t_c4705422f9bff2 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "cf8f4bb8802e2f68cf06611282d7bcd7e9ef5fc7",
+  "prompts": {},
+  "sessions": {
+    "s_5e4bc09486ed9b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-8d216fea-d9c6-4ebc-9a6b-dc7a0b246810",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_8b9a7a7b5f84ad": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-37c10a5f-e810-480c-b47b-b4f37ca228ee",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_f8e679a4d93116": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-686eed27-1a2f-4084-ab1b-ca624843b808",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
