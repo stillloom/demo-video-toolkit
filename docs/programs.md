@@ -66,4 +66,4 @@ def build(params):
     return settings, lambda index, seconds: Image.new("RGB", (width, height), color)
 ```
 
-Run `stillloom-video program scene.py --params look.json -o movie.mp4`. In a recipe, set `args.params` directly. A parameter can reference a file from an earlier editing step.
+Each program runs in a fresh local Python interpreter, so scenes may use different versions of their own helper modules. The process has the same filesystem permissions as the caller. Run `stillloom-video program scene.py --params look.json -o movie.mp4`. In a recipe, set `args.params` directly. A parameter can reference a file from an earlier editing step.

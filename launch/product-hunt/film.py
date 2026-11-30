@@ -530,7 +530,7 @@ def draw_editorial_chrome(draw: ImageDraw.ImageDraw, t: float, chapter: str, opa
 # ---------------------------------------------------------------------------
 
 def render_act1(canvas: np.ndarray, t: float, wide_clip: ClipReader) -> None:
-    env = act_envelope(t, 0.0, T_ACT2_START, fade_in=0.14, fade_out=0.22)
+    env = act_envelope(t, 0.0, T_ACT2_START, fade_in=0.0, fade_out=0.22)
     if env <= 0.001:
         return
 
@@ -549,9 +549,9 @@ def render_act1(canvas: np.ndarray, t: float, wide_clip: ClipReader) -> None:
     cw = round(1000 + (1408 - 1000) * expand_u)
     ch = round(562 + (792 - 562) * expand_u)
 
-    # Subtle lift on initial entrance
-    enter_u = ease_out_expo(clamp01(t / 0.75))
-    cy0 += round((1.0 - enter_u) * 36)
+    # Subtle lift on initial entrance while keeping frame 0 immediately legible
+    enter_u = ease_out_expo(clamp01((t + 0.18) / 0.75))
+    cy0 += round((1.0 - enter_u) * 18)
 
     # Tangerine highlight rim blooms gently as spotlight activates (src_t >= 3.30 -> t >= 2.95)
     spot_u = ease_in_out(clamp01((src_t - 3.25) / 0.35))
@@ -569,7 +569,7 @@ def render_act1(canvas: np.ndarray, t: float, wide_clip: ClipReader) -> None:
         cw,
         ch,
         radius=18,
-        opacity=env * clamp01(0.18 + 0.82 * enter_u),
+        opacity=env * clamp01(0.84 + 0.16 * enter_u),
         border_color=rim_color,
         border_width=1.5 + 1.5 * spot_u,
     )

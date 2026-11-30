@@ -34,6 +34,8 @@ stillloom-video operations
 stillloom-video recipe examples/social.recipe.json -o campaign
 ```
 
+The [Python clip API](docs/clips.md) turns an existing movie into a frame source. Trim it, retime it, transform its pixels with your own function, move a transparent layer over it, then join it with another clip. The [editable color wipe](examples/color_wipe.py) uses those building blocks.
+
 The recipe connects six steps. One score feeds two compositions, the vertical layout feeds three destinations, and a final step inspects the Shorts export. Replace an input, stop at any step, or register your own Python operation. [Recipe format and extension example](docs/recipes.md)
 
 ## Deliver a horizontal film, vertical Short and square cut

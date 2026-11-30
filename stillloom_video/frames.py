@@ -159,6 +159,30 @@ def render_frames(frame: Frame, output: Path, *, width: int, height: int, fps, d
 
 def render_program(program: Path, output: Path, at: float | None = None, *, audio: Path | None = None,
                    params: dict | None = None) -> dict:
+    """Render a trusted Python scene in a fresh interpreter with its own module namespace."""
+    payload = {"program": str(Path(program).absolute()), "output": str(Path(output).absolute()),
+               "at": at, "audio": None if audio is None else str(Path(audio).absolute()), "params": params}
+    encoded = json.dumps(payload, allow_nan=False)
+    with tempfile.TemporaryDirectory(prefix="stillloom-program-") as folder:
+        report = Path(folder) / "report.json"
+        env = os.environ.copy()
+        package_root = str(Path(__file__).resolve().parent.parent)
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [package_root, env.get("PYTHONPATH")]))
+        with tempfile.TemporaryFile(mode="w+") as log:
+            proc = subprocess.run([sys.executable, "-m", "stillloom_video.program_worker", str(report)],
+                                  input=encoded, text=True, stdout=log, stderr=log, env=env)
+            if not report.is_file():
+                log.seek(0)
+                raise RuntimeError(f"Python scene exited with status {proc.returncode}: {log.read(4096)}")
+        result = json.loads(report.read_text("utf-8"))
+        if "error" in result:
+            error = ValueError if result["type"] == "ValueError" else RuntimeError
+            raise error(result["error"])
+        return result["result"]
+
+
+def _render_program(program: Path, output: Path, at: float | None = None, *, audio: Path | None = None,
+                   params: dict | None = None) -> dict:
     """Render a trusted Python program. A build(params) factory may own resources with a context manager."""
     program = Path(program).resolve(strict=True)
     if output.exists() and output.samefile(program):

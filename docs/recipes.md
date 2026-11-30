@@ -47,3 +47,11 @@ run_recipe(Path("edit.json"), Path("run"), extensions={"monochrome": monochrome}
 ```
 
 The added step can take a preview from the compositor as its source. For an effect that runs on every video frame, use a Python frame program. For codec-level work, write an FFmpeg graph. Python and HTML execute local authored code, so run recipes from sources you trust. [Frame programs](programs.md) · [Filter graphs](graphs.md)
+
+## Run a custom visual effect on your footage
+
+```sh
+stillloom-video recipe examples/color-wipe.recipe.json --bind footage=recording.mp4 -o graded
+```
+
+The supplied [frame program](../examples/color_wipe.py) opens a recording, derives a duotone image from its luminance, and animates a wipe back to the original pixels. A separate clip draws the moving divider. Change the palette and duration in the [recipe](../examples/color-wipe.recipe.json), or replace the transform with your own Python code. [Composable clips](clips.md)

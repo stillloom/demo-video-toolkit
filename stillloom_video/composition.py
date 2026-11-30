@@ -1628,7 +1628,7 @@ def _composite_layer_onto(
     rotation_deg: float,
     opacity: float,
     clip_rect: tuple[float, float, float, float, float] | None,
-    blend: str,
+    blend: str = "normal",
 ) -> None:
     """Transform, clip, and source-over composite a premultiplied layer onto canvas_premul in place."""
     if opacity <= 0.0 or abs(sx) < 1e-6 or abs(sy) < 1e-6:

@@ -53,6 +53,23 @@ class FramesTest(unittest.TestCase):
         np.testing.assert_allclose(np.frombuffer(raw, np.uint8).reshape(64, 96, 3)[32, 40],
                                    [20, 70, 200], atol=5)
 
+    def test_two_programs_can_import_different_local_helpers_with_the_same_name(self):
+        from stillloom_video.frames import render_program
+        for name, shade in (("first", 45), ("second", 173)):
+            folder = self.root / name
+            folder.mkdir()
+            (folder / "palette.py").write_text(f"shade = {shade}\n")
+            program = folder / "scene.py"
+            program.write_text(
+                "from PIL import Image\nfrom palette import shade\n"
+                "VIDEO = dict(width=32, height=32, fps=10, duration=1)\n"
+                "def frame(i,t): return Image.new('L', (32,32), shade)\n"
+            )
+            out = self.root / (name + ".png")
+            render_program(program, out, at=0)
+            with Image.open(out) as im:
+                self.assertEqual(im.getpixel((0,0))[:3], (shade, shade, shade))
+
     def test_parameterized_program_closes_resources_after_success_and_failure(self):
         from stillloom_video.frames import render_program
         program = self.root / "scene.py"

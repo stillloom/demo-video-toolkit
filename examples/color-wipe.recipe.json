@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "inputs": {"footage": "settings.mp4", "effect": "color_wipe.py", "sound": "score.soundtrack.json"},
+  "steps": [
+    {"id": "music", "op": "mix", "args": {"project": {"ref": "sound"}}, "out": "music.wav"},
+    {"id": "wipe", "op": "program", "args": {"program": {"ref": "effect"}, "audio": {"ref": "music"},
+     "params": {"source": {"ref": "footage"}, "shadow": "#122d48", "highlight": "#ffd098", "duration": 3}}, "out": "wipe.mp4"}
+  ]
+}
