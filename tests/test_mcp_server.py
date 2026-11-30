@@ -114,6 +114,7 @@ class McpStdioIntegrationTest(unittest.TestCase):
                     "assemble",
                     "track_target",
                     "select_cues",
+                    "embed_captions",
                     "sync_cameras",
                 }
                 self.assertTrue(expected_tools.issubset(tool_map))
