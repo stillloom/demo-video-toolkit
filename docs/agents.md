@@ -1,9 +1,9 @@
-# Using Stillloom Demo Video Toolkit with Coding Agents
+# Use Stillloom Video with a coding agent
 
-Stillloom Demo Video Toolkit integrates with Claude Code and other coding agents through three local-only surfaces:
+Claude Code, OpenCode and other coding agents can edit video through these local interfaces.
 
 1. **Local stdio MCP server (`stillloom-video-mcp`)** — built on the official optional Python `mcp` SDK (`FastMCP` over `stdio`). There is no remote server, no HTTP listener, and no cloud upload.
-2. **Portable Agent Skill (`skills/stillloom-video/SKILL.md`)** — repeatable launch-demo workflow usable across Claude Code, Codex, Cursor, and other Agent Skills clients.
+2. **Portable Agent Skill (`skills/stillloom-video/SKILL.md`)** — editing, compositing and delivery instructions usable across Claude Code, Codex, Cursor, and other Agent Skills clients.
 3. **JSON-native CLI (`stillloom-video`)** — every command emits structured JSON on stdout and JSON errors on stderr.
 
 ## Install

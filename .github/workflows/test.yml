@@ -18,6 +18,8 @@ jobs:
           python -m pip install --no-deps --force-reinstall "$RUNNER_TEMP"/dist/*.whl
           cd "$RUNNER_TEMP"
           stillloom-video guide direction
+          stillloom-video guide clips
+          stillloom-video operations > operations.json
           stillloom-video new composition -o composition.json
           stillloom-video compose composition.json --at 0.5 -o composition.png
           stillloom-video new soundtrack -o score.json

@@ -3,21 +3,29 @@ name: stillloom-video
 description: Create and edit videos locally for an agent. Use for original motion graphics, layered compositions, audio mixing, FFmpeg graphs, screen demo capture, multi-clip editing, rendering, and visual inspection.
 ---
 
-# Stillloom Demo Video Workflow
+# Stillloom Video
 
-Produce deterministic, locally rendered product demos from existing screen recordings or scripted browser captures. Every timeline lives in plain JSON, and every edit can be verified pixel-by-pixel before encoding video.
+Start with the intended cut. Identify what the viewer should see or hear at the reveal, the available inputs and the required deliverables. Use the `guide` tool for installed examples and the `direction` guide for timing and composition.
 
-## Choose an authoring surface
+## Build the edit
 
-Read `stillloom-video guide` (or the MCP `guide` tool) for the installed reference. The `direction` guide covers shot selection, viewer attention, audio and reviewing the final cut. For an original animation choose layered JSON (`compose`), time-sampled HTML (`html`) or a Python frame function (`program`). Use `new composition|html|python|soundtrack -o FILE` for an editable starting point. Use `graph` when the edit needs a specific FFmpeg filter, stream map, mask or codec. Use `mix` to build a soundtrack. Inspect a preview at the intended reveal and render the final file with the same settings. The screen-specific workflow below also accepts the resulting clips.
+| Task | Building blocks |
+|---|---|
+| Use existing media | Probe and storyboard the recording. Trim, join, retime and mix using `cut`, `join`, `assemble` and `mix`. |
+| Draw or code a scene | Use layered JSON for spatial layouts and keyframes, HTML for DOM/Canvas/WebGL, or a Python frame program for arbitrary pixels. Use a filter graph for FFmpeg filters, stream maps and codecs. |
+| Invent a new effect on footage | Open the recording with the Python clip API. Compose `trim`, `speed`, `transform`, `overlay` and `concatenate`. Put reusable inputs in a `build(params)` factory. Edit audio with the mixer and supply it when encoding. Read `guide clips` and `guide programs`. |
+| Connect several tools | Discover parameters with `operations`, write a recipe using named file references, then call `plan_recipe` and `run_recipe`. Use `until` to inspect an intermediate. Read `guide recipes`. |
+| Produce several aspect ratios | Look up dimensions with `profiles`. Use `reframe` for a directed recording, `adapt` with per-layer overrides for a composition, and `deliver` for the final batch. Inspect captions and the result using `safe_area`. Read `guide social`. |
+
+Use `new composition|html|python|graph|soundtrack|recipe -o FILE` for an editable starting point. Preserve the source assets and the edit alongside the final media.
 
 ## Prerequisites
 
 - Python 3.10+ with `stillloom-video` installed (or run via `uvx`).
 - `ffmpeg` (with `libx264`) and `ffprobe` on `PATH`.
 - Optional extras:
-  - `pip install '.[mcp]' from the toolkit checkout` for the local stdio MCP server (`stillloom-video-mcp`).
-  - `pip install '.[capture]' from the toolkit checkout` and `python -m playwright install chromium` for scripted browser capture.
+  - Run `pip install '.[mcp]'` from the toolkit checkout for the local stdio MCP server (`stillloom-video-mcp`).
+  - Run `pip install '.[capture]'` from the toolkit checkout and `python -m playwright install chromium` for scripted browser capture.
 
 ## Make a deliverable from one input
 
@@ -134,7 +142,3 @@ Copy or symlink `skills/stillloom-video` into your agent's skills directory:
 - Project-local (Claude Code): `.claude/skills/stillloom-video/`
 - User-global (Claude Code): `~/.claude/skills/stillloom-video/`
 - Cross-agent standard path: `~/.agents/skills/stillloom-video/`
-
-For a multiformat brief, use `profiles` to find exact canvases. Use `reframe` for editable screen-demo shots, `adapt` for layered compositions (supply layer-ID overrides when the story changes position), and `deliver` for a batch from a finished master. Inspect a reveal or caption using `safe-area` before handing over the files. Read `guide social` for examples.
-
-For a reusable multi-step edit, discover callable parameters with `operations`, connect inputs and outputs in a recipe, then use `plan_recipe` and `run_recipe`. Reuse intermediate files when a change affects only later steps. The local CLI has the same workflow under `recipe`. See `guide recipes`.

@@ -38,6 +38,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections.abc import Callable, Iterable, Sequence
+from fractions import Fraction
 import math
 import os
 from pathlib import Path
@@ -558,7 +559,7 @@ def trim(clip: Clip, start: float = 0.0, end: float | None = None) -> Clip:
             raise ValueError(f"end ({t_end:g}s) exceeds clip duration ({src.duration:g}s)")
         t_end = min(t_end, src.duration)
 
-    span = t_end - t_start
+    span = float(Fraction(str(t_end)) - Fraction(str(t_start)))
 
     def _frame_at(time: float) -> np.ndarray:
         src_t = _clamp_upper(t_start + time, t_end, t_start)
@@ -571,7 +572,7 @@ def speed(clip: Clip, factor: float) -> Clip:
     """Return a retimed clip playing ``clip`` at ``factor`` times normal speed."""
     src = _require_clip(clip, "clip")
     rate = _require_positive_float(factor, "factor")
-    new_duration = src.duration / rate
+    new_duration = float(Fraction(str(src.duration)) / Fraction(str(rate)))
 
     def _frame_at(time: float) -> np.ndarray:
         src_t = _clamp_upper(time * rate, src.duration, 0.0)
@@ -717,7 +718,7 @@ def concatenate(clips: Iterable[Clip]) -> Clip:
     ends: list[float] = []
     durations: list[float] = []
 
-    cursor = 0.0
+    cursor = Fraction(0)
     for idx, item in enumerate(items):
         clip = _require_clip(item, f"clips[{idx}]")
         if (clip.width, clip.height) != (width, height):
@@ -725,10 +726,10 @@ def concatenate(clips: Iterable[Clip]) -> Clip:
                 f"clips[{idx}] size {clip.width}x{clip.height} does not match "
                 f"expected {width}x{height}"
             )
-        starts.append(cursor)
+        starts.append(float(cursor))
         durations.append(clip.duration)
-        cursor = math.fsum(durations)
-        ends.append(cursor)
+        cursor += Fraction(str(clip.duration))
+        ends.append(float(cursor))
 
     total_duration = ends[-1]
     last_idx = len(items) - 1
