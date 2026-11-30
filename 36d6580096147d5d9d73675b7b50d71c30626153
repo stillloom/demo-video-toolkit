@@ -1,0 +1,19 @@
+launch/product-hunt/script.md
+  s_e22392deba8098::t_9caa4a391e2a3f 1-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "36d6580096147d5d9d73675b7b50d71c30626153",
+  "prompts": {},
+  "sessions": {
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
