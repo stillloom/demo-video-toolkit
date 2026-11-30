@@ -1,11 +1,15 @@
 ---
 name: stillloom-video
-description: Produce, inspect, revise, and assemble local product launch demos with Stillloom Demo Video Toolkit over stdio MCP or CLI. Use when capturing a browser walkthrough, directing zooms, spotlights, and fly-ins on a screen recording, inspecting frames before export, or assembling multi-shot launch videos.
+description: Create and edit videos locally for an agent. Use for original motion graphics, layered compositions, audio mixing, FFmpeg graphs, screen demo capture, multi-clip editing, rendering, and visual inspection.
 ---
 
 # Stillloom Demo Video Workflow
 
 Produce deterministic, locally rendered product demos from existing screen recordings or scripted browser captures. Every timeline lives in plain JSON, and every edit can be verified pixel-by-pixel before encoding video.
+
+## Choose an authoring surface
+
+Read `stillloom-video guide` (or the MCP `guide` tool) for the installed reference. The `direction` guide covers shot selection, viewer attention, audio and reviewing the final cut. For an original animation choose layered JSON (`compose`), time-sampled HTML (`html`) or a Python frame function (`program`). Use `new composition|html|python|soundtrack -o FILE` for an editable starting point. Use `graph` when the edit needs a specific FFmpeg filter, stream map, mask or codec. Use `mix` to build a soundtrack. Inspect a preview at the intended reveal and render the final file with the same settings. The screen-specific workflow below also accepts the resulting clips.
 
 ## Prerequisites
 

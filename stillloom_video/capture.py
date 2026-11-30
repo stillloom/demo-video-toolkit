@@ -1166,9 +1166,11 @@ def _capture_browser_session(
     recording_active = False
     t0 = 0.0
 
-    def _snapshot(cdp: Any) -> bytes:
-        result = cdp.send("Page.captureScreenshot", {"format": "png"})
-        return base64.b64decode(result["data"])
+    def _snapshot(page_obj: Any) -> bytes:
+        try:
+            return bytes(page_obj.screenshot(type="png", animations="allow"))
+        except Exception as exc:
+            raise RuntimeError(f"failed to capture browser frame screenshot: {exc}") from exc
 
     def _aligned_time(raw_t: float) -> float:
         frame_idx = math.ceil(max(0.0, raw_t) * fps - 1e-9)
@@ -1208,7 +1210,7 @@ def _capture_browser_session(
 
             cdp.on("Page.screencastFrame", _on_screencast_frame)
 
-            initial_png = _snapshot(cdp)
+            initial_png = _snapshot(page)
             t0 = time.monotonic()
             frames.append((0.0, initial_png))
             recording_active = True
@@ -1235,7 +1237,7 @@ def _capture_browser_session(
 
                 if kind == "navigate":
                     _navigate_page(page, step["url"], step["timeout"])
-                    frames.append((max(0.0, time.monotonic() - t0), _snapshot(cdp)))
+                    frames.append((max(0.0, time.monotonic() - t0), _snapshot(page)))
                     if step["hold"] > 0.0:
                         page.wait_for_timeout(step["hold"] * 1000.0)
                     continue
@@ -1250,7 +1252,7 @@ def _capture_browser_session(
                         raise RuntimeError(
                             f"step {step_idx} (press {step['key']!r}) failed: {exc}"
                         ) from exc
-                    frames.append((max(0.0, time.monotonic() - t0), _snapshot(cdp)))
+                    frames.append((max(0.0, time.monotonic() - t0), _snapshot(page)))
                     if step["hold"] > 0.0:
                         page.wait_for_timeout(step["hold"] * 1000.0)
                     continue
@@ -1298,7 +1300,7 @@ def _capture_browser_session(
                     ) from exc
 
                 if kind == "result":
-                    frames.append((visible_t, _snapshot(cdp)))
+                    frames.append((visible_t, _snapshot(page)))
                     t_start = _aligned_time(visible_t)
                     page.wait_for_timeout(step["duration"] * 1000.0)
                     t_end = _round_time(max(t_start + step["duration"], time.monotonic() - t0))
@@ -1343,7 +1345,7 @@ def _capture_browser_session(
                             f"step {step_idx} ({kind}) on {selector!r} failed: {exc}"
                         ) from exc
 
-                    frames.append((max(0.0, time.monotonic() - t0), _snapshot(cdp)))
+                    frames.append((max(0.0, time.monotonic() - t0), _snapshot(page)))
                     if step["hold"] > 0.0:
                         page.wait_for_timeout(step["hold"] * 1000.0)
                     t_end = _round_time(max(t_start, time.monotonic() - t0))
@@ -1369,7 +1371,7 @@ def _capture_browser_session(
                 page.wait_for_timeout(scenario["tail"] * 1000.0)
 
             end_t = max(1.0 / fps, time.monotonic() - t0)
-            frames.append((end_t, _snapshot(cdp)))
+            frames.append((end_t, _snapshot(page)))
             recording_active = False
             try:
                 cdp.send("Page.stopScreencast")

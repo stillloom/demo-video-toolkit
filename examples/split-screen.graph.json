@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "inputs": ["settings.mp4"],
+  "filter": [
+    "[0:v]split=2[before][after]",
+    "[before]trim=start=0:end=2,setpts=PTS-STARTPTS,scale=480:270[a]",
+    "[after]trim=start=4:end=6,setpts=PTS-STARTPTS,scale=480:270[b]",
+    "[a][b]hstack,format=yuv420p[v]",
+    "sine=frequency=330:duration=2,volume=0.06,afade=t=out:st=1.6:d=0.4[sound]"
+  ],
+  "video": "[v]",
+  "audio": "[sound]",
+  "encoding": {"c:v": "libx264", "crf": 18, "c:a": "aac", "movflags": "+faststart"}
+}

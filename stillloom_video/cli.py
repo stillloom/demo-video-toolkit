@@ -19,6 +19,8 @@ def parser():
         prog="stillloom-video",
         description="Render a local screen recording with a JSON timeline. Results are JSON.",
     )
+    from importlib.metadata import version
+    cli.add_argument("--version", action="version", version=version("stillloom-video"))
     commands = cli.add_subparsers(dest="command", required=True)
     commands.add_parser("devices", help="List desktop and microphone capture devices")
     commands.add_parser("doctor", help="Report installed encoders, speech and agent backends")
@@ -86,6 +88,64 @@ def parser():
     speech.add_argument("source", type=Path)
     speech.add_argument("--model", default="tiny")
     speech.add_argument("--language")
+    compare = commands.add_parser("compare", help="Compare a reference image to an exact displayed movie frame")
+    compare.add_argument("reference", type=Path)
+    compare.add_argument("movie", type=Path)
+    compare.add_argument("--frame", type=int, default=0)
+    compare.add_argument("--matte", default="#000000")
+    analyze = commands.add_parser("analyze", help="Find visual shot changes and optionally write an editable cut list")
+    analyze.add_argument("source", type=Path)
+    analyze.add_argument("--threshold", type=float, default=.3)
+    analyze.add_argument("--min-length", type=float, default=.4)
+    analyze.add_argument("-o", "--output", type=Path)
+    trim = commands.add_parser("cut", help="Cut out a time range and optionally change speed or hold the last frame")
+    trim.add_argument("source", type=Path)
+    trim.add_argument("--from", dest="start", type=float, default=0)
+    trim.add_argument("--to", dest="end", type=float)
+    trim.add_argument("--speed", type=float, default=1)
+    trim.add_argument("--hold", type=float, default=0)
+    join = commands.add_parser("join", help="Join clips or projects in order with optional transitions")
+    join.add_argument("sources", nargs="+", type=Path)
+    join.add_argument("--transition", default="cut")
+    join.add_argument("--duration", type=float, default=.4)
+    for edit in (trim, join):
+        edit.add_argument("-o", "--output", required=True, type=Path)
+        edit.add_argument("--fps", type=int)
+    graph = commands.add_parser("graph", help="Run an authored FFmpeg video and audio filter graph")
+    graph.add_argument("project", type=Path)
+    graph.add_argument("-o", "--output", required=True, type=Path)
+    mixer = commands.add_parser("mix", help="Mix and synthesize a multitrack soundtrack")
+    mixer.add_argument("project", type=Path)
+    mixer.add_argument("-o", "--output", required=True, type=Path)
+    for command, summary in (("clean-audio", "Denoise and level a soundtrack"),
+                             ("cut-silence", "Convert long pauses to an editable cut list")):
+        audio_command = commands.add_parser(command, help=summary)
+        audio_command.add_argument("source", type=Path)
+        audio_command.add_argument("-o", "--output", required=True, type=Path)
+        if command == "cut-silence":
+            audio_command.add_argument("--threshold", type=float, default=-38)
+            audio_command.add_argument("--gap", type=float, default=.8)
+            audio_command.add_argument("--padding", type=float, default=.16)
+    reference = commands.add_parser("guide", help="List installed authoring guides or read one as Markdown")
+    reference.add_argument("topic", nargs="?")
+    new = commands.add_parser("new", help="Write an editable, standalone starter scene")
+    new.add_argument("template", choices=("python", "html", "composition", "soundtrack", "graph"))
+    new.add_argument("-o", "--output", type=Path, required=True)
+    for name, help_text in (("program", "Render frames from a local Python authoring program"),
+                            ("compose", "Render a layered JSON composition from an empty canvas")):
+        sub = commands.add_parser(name, help=help_text)
+        sub.add_argument("input", type=Path)
+        sub.add_argument("-o", "--output", type=Path, required=True)
+        sub.add_argument("--at", type=float, help="Render one PNG at this time in seconds")
+    web = commands.add_parser("html", help="Render a local HTML/CSS/JavaScript scene in Chromium")
+    web.add_argument("input", type=Path)
+    web.add_argument("-o", "--output", type=Path, required=True)
+    web.add_argument("--width", type=int, default=1280)
+    web.add_argument("--height", type=int, default=720)
+    web.add_argument("--fps", default="30", help="Frame rate, including fractions like 24000/1001")
+    web.add_argument("--duration", type=float, required=True)
+    web.add_argument("--at", type=float)
+    web.add_argument("--audio", type=Path)
     launch = commands.add_parser("launch", help="Build an editable demo, verified movie, storyboard and player")
     launch.add_argument("input", type=Path)
     launch.add_argument("--kind", choices=("scenario", "project", "recording"), default="scenario")
@@ -103,6 +163,46 @@ def parser():
 
 
 def run(args):
+    if args.command == "compare":
+        from .compare import compare
+        return compare(args.reference, args.movie, args.frame, args.matte)
+    if args.command == "analyze":
+        from .analyze import analyze, analysis_sequence
+        report = analyze(args.source, args.threshold, args.min_length)
+        return analysis_sequence(report, args.output) if args.output else report
+    if args.command == "cut":
+        from .edit import cut
+        return cut(args.source, args.output, args.start, args.end, args.speed, args.hold, args.fps)
+    if args.command == "join":
+        from .edit import join
+        return join(args.sources, args.output, args.transition, args.duration, args.fps)
+    if args.command == "graph":
+        from .graph import render_graph
+        return render_graph(args.project, args.output)
+    if args.command == "mix":
+        from .mixer import mix_audio
+        return mix_audio(args.project, args.output)
+    if args.command in ("clean-audio", "cut-silence"):
+        from .audio import clean_audio, cut_silence
+        if args.command == "clean-audio":
+            return clean_audio(args.source, args.output)
+        return cut_silence(args.source, args.output, args.threshold, args.gap, args.padding)
+    if args.command == "guide":
+        from .library import guide
+        return guide(args.topic)
+    if args.command == "new":
+        from .library import new_scene
+        return new_scene(args.template, args.output)
+    if args.command == "program":
+        from .frames import render_program
+        return render_program(args.input, args.output, args.at)
+    if args.command == "compose":
+        from .frames import compose
+        return compose(args.input, args.output, args.at)
+    if args.command == "html":
+        from .frames import render_html
+        return render_html(args.input, args.output, args.width, args.height, args.fps,
+                           args.duration, args.at, args.audio)
     if args.command == "launch":
         from .launch import launch
         return launch(args.input, args.output, args.title, args.kind, args.layout)
@@ -186,4 +286,4 @@ def main(argv=None):
         print(json.dumps({"error": str(error)}), file=sys.stderr)
         return 1
     print(json.dumps(result))
-    return 1 if args.command == "verify" and not result["passed"] else 0
+    return 1 if args.command in ("verify", "compare") and not result["passed"] else 0

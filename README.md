@@ -1,8 +1,40 @@
-# Stillloom Demo Video Toolkit
+# Stillloom Video
 
-Record a real product workflow and turn it into a launch video from Claude Code, Cursor, Codex, or any agent that can run a command. The scene is editable JSON. An agent can change a camera move, inspect the frame where the result appears, then export a narrated landscape or portrait movie. Runs locally under the MIT license.
+An end-to-end open-source video editing toolkit for AI agents. Start with footage, a browser workflow or an empty canvas. Cut and join clips, animate layered artwork, mix a soundtrack, inspect individual frames and encode the result locally. Claude Code, Cursor, Codex and other agents can use the same files and commands.
 
-[Watch the narrated launch video](examples/weekly-launch.mp4) · [Edit its shots](examples/weekly-launch.json) · [See the sequence and voice track](examples/weekly-narrated.sequence.json) · [Explore the 233-entry research atlas](research/index.md)
+[Watch a narrated screen demo](examples/weekly-launch.mp4) · [Edit its timeline](examples/weekly-launch.json) · [See feature coverage](docs/coverage.md)
+
+[![An original four-color wave animation rendered by a Python agent program](examples/wave-preview.png)](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/wave-study.mp4)
+
+## Choose how to author
+
+| Starting point | What the agent controls |
+|---|---|
+| [Editable JSON composition](docs/composition.md) | Ordered layers, graphics, text, stills, clips and keyframed transforms on an empty canvas. |
+| [Python frame function](docs/programs.md) | Supply every RGB or RGBA pixel, the frame clock, soundtrack and codec settings. Return Pillow images or NumPy arrays. |
+| [HTML, CSS and JavaScript](docs/html.md) | Render a local page on the video clock. Animate DOM, SVG, canvas or WebGL and inspect any frame. |
+| [FFmpeg graph](docs/graphs.md) | Connect the installed video and audio filters directly. Map streams, grade, key, composite, generate sound, and select codecs and encoder options. |
+| [Recorded scenes](docs/sequence.md) | Trim, reorder, speed up, hold and transition between clips. Apply the screen-demo camera and annotation tools where they fit. |
+| [Multitrack soundtrack](docs/mixer.md) | Place recorded audio and generated sounds on the timeline. Mix, pan, loop and fade, then use the WAV in any composition. |
+
+Create a working Python scene and render a frame before encoding the movie:
+
+```sh
+stillloom-video new python -o study.py
+stillloom-video program study.py --at 1.5 -o preview.png
+stillloom-video program study.py -o study.mp4
+```
+
+Use `stillloom-video guide` to list installed authoring references. `stillloom-video guide programs` returns the frame-function contract. Starter templates are ordinary files that agents can edit and version.
+
+## Cut and join existing footage
+
+```sh
+stillloom-video cut recording.mp4 --from 2 --to 6 -o opening.mp4
+stillloom-video join opening.mp4 result.mp4 --transition fade --duration .3 -o final.mp4
+```
+
+[Cut and join reference](docs/edit.md)
 
 ## Use with an agent
 

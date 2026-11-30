@@ -229,6 +229,45 @@ def create_server() -> Any:
         from .verify import verify as compare
         return compare(project, movie, samples)
 
+    from .compare import compare
+    server.add_tool(compare, description="Compare a reference PNG with an exact frame of any finished movie.")
+    from .analyze import analyze
+    server.add_tool(analyze)
+    from .edit import cut, join
+    server.add_tool(cut)
+    server.add_tool(join)
+    from .graph import render_graph
+    server.add_tool(render_graph, description="Apply a local FFmpeg filtergraph and encode its mapped output streams.")
+    from .audio import clean_audio, cut_silence
+    server.add_tool(clean_audio, description="Denoise and level a local soundtrack.")
+    server.add_tool(cut_silence, description="Build an editable cut list from long quiet intervals.")
+    @server.tool(description="Render a local HTML/CSS/JavaScript scene at the supplied frame rate.")
+    def html(scene: Path, output: Path, width: int, height: int, duration: float,
+             fps: float = 30, at: float | None = None, audio: Path | None = None) -> dict:
+        from .frames import render_html
+        return render_html(scene, output, width, height, fps, duration, at, audio)
+
+    @server.tool(description="Render a layered audio project to a WAV soundtrack.")
+    def mix(project: Path, output: Path) -> dict:
+        from .mixer import mix_audio
+        return mix_audio(project, output)
+
+    from .library import guide, new_scene, read_document, save_document
+    server.add_tool(read_document)
+    server.add_tool(save_document)
+    from .frames import compose
+    server.add_tool(guide, description="List all authoring guides, or retrieve one as Markdown by topic.")
+    server.add_tool(new_scene, description="Write an editable Python, HTML, composition JSON or soundtrack starter.")
+    server.add_tool(compose, description="Render a general layered JSON composition or a preview frame at a timestamp.")
+    @server.tool(structured_output=False, description="Inspect a layered composition frame as an inline straight-alpha PNG.")
+    def compose_frame(project: Path, at: float) -> list[Any]:
+        with tempfile.TemporaryDirectory(prefix="stillloom-preview-") as folder:
+            image = Path(folder) / "frame.png"
+            result = compose(project, image, at)
+            result.pop("output", None)
+            return [TextContent(type="text", text=json.dumps(result)),
+                    Image(data=image.read_bytes(), format="png")]
+
     from .layout import reframe
     from .narration import narrate
     from .player import bundle

@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Orbital Relay Telemetry</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-0: #050914;
+      --bg-1: #0c162c;
+      --panel: rgba(10, 18, 35, 0.78);
+      --border: rgba(148, 163, 184, 0.2);
+      --ink: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mono {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <svg
+    id="scene"
+    class="stage"
+    viewBox="0 0 1280 720"
+    preserveAspectRatio="xMidYMid slice"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <radialGradient id="cosmosBg" cx="37%" cy="50%" r="72%">
+        <stop offset="0%" stop-color="#112240" />
+        <stop offset="52%" stop-color="#091124" />
+        <stop offset="100%" stop-color="#04070f" />
+      </radialGradient>
+
+      <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.95" />
+        <stop offset="32%" stop-color="#0ea5e9" stop-opacity="0.45" />
+        <stop offset="70%" stop-color="#1d4ed8" stop-opacity="0.14" />
+        <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0" />
+      </radialGradient>
+
+      <radialGradient id="planetFill" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#e0f2fe" />
+        <stop offset="40%" stop-color="#38bdf8" />
+        <stop offset="85%" stop-color="#1e3a8a" />
+        <stop offset="100%" stop-color="#0f172a" />
+      </radialGradient>
+
+      <linearGradient id="velArea" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34" />
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02" />
+      </linearGradient>
+
+      <linearGradient id="rangeArea" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+      </linearGradient>
+
+      <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="4" result="blur" />
+        <feMerge>
+          <feMergeNode in="blur" />
+          <feMergeNode in="SourceGraphic" />
+        </feMerge>
+      </filter>
+    </defs>
+
+    <!-- Backdrop -->
+    <rect x="0" y="0" width="1280" height="720" fill="url(#cosmosBg)" />
+
+    <!-- Procedural starfield & polar graticule -->
+    <g id="stars"></g>
+    <g id="graticule" stroke="#38bdf8" stroke-opacity="0.09" fill="none"></g>
+
+    <!-- Orbit paths, trails, relay link, and satellites -->
+    <g id="orbitPaths"></g>
+    <g id="trails"></g>
+    <g id="relayLayer"></g>
+
+    <!-- Primary body -->
+    <g id="primary" transform="translate(435 396)">
+      <circle r="110" fill="url(#coreGlow)" />
+      <circle r="36" fill="url(#planetFill)" stroke="#7dd3fc" stroke-opacity="0.55" stroke-width="1.2" />
+      <ellipse id="meridianA" rx="20" ry="36" fill="none" stroke="#bae6fd" stroke-opacity="0.28" stroke-width="1" />
+      <ellipse id="meridianB" rx="36" ry="13" fill="none" stroke="#bae6fd" stroke-opacity="0.22" stroke-width="1" />
+    </g>
+
+    <g id="nodes"></g>
+
+    <!-- Top-left title block -->
+    <g transform="translate(48 44)">
+      <text x="0" y="0" fill="#38bdf8" font-size="11" font-weight="600" letter-spacing="2.4" class="mono">
+        KEPLERIAN CONSTELLATION // PROCEDURAL SVG
+      </text>
+      <text x="0" y="34" fill="#f8fafc" font-size="28" font-weight="700" letter-spacing="-0.4">
+        Orbital Relay Telemetry
+      </text>
+      <text id="subtitle" x="0" y="56" fill="#94a3b8" font-size="13">
+        Four-node transfer geometry with real-time vis-viva velocity and optical link lock
+      </text>
+    </g>
+
+    <!-- Right telemetry HUD panel -->
+    <g transform="translate(864 44)">
+      <rect x="0" y="0" width="368" height="632" rx="16" fill="rgba(10, 18, 35, 0.8)" stroke="rgba(148, 163, 184, 0.22)" stroke-width="1.2" />
+
+      <!-- Clock & frame header -->
+      <text x="24" y="34" fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="1.8" class="mono">
+        MISSION CLOCK
+      </text>
+      <text id="clockReadout" x="24" y="64" fill="#f8fafc" font-size="28" font-weight="700" class="mono">
+        T+00.00s
+      </text>
+      <text id="frameReadout" x="344" y="42" text-anchor="end" fill="#38bdf8" font-size="12" font-weight="600" class="mono">
+        FRAME 0000
+      </text>
+      <text id="fpsReadout" x="344" y="60" text-anchor="end" fill="#64748b" font-size="11" class="mono">
+        30.0 FPS
+      </text>
+
+      <line x1="24" y1="84" x2="344" y2="84" stroke="rgba(148, 163, 184, 0.16)" />
+
+      <!-- Live optical link badge -->
+      <text x="24" y="110" fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="1.6" class="mono">
+        OPTICAL RELAY R-01 ↔ X-03
+      </text>
+      <rect id="linkBadgeBg" x="234" y="95" width="110" height="22" rx="11" fill="rgba(52, 211, 153, 0.14)" stroke="rgba(52, 211, 153, 0.45)" />
+      <text id="linkBadgeText" x="289" y="110" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700" letter-spacing="1" class="mono">
+        STANDBY
+      </text>
+
+      <!-- Dual-metric SVG chart -->
+      <g transform="translate(24 130)">
+        <rect x="0" y="0" width="320" height="148" rx="10" fill="rgba(15, 23, 42, 0.72)" stroke="rgba(148, 163, 184, 0.15)" />
+        <g stroke="rgba(148, 163, 184, 0.12)" stroke-dasharray="3 4">
+          <line x1="12" y1="37" x2="308" y2="37" />
+          <line x1="12" y1="74" x2="308" y2="74" />
+          <line x1="12" y1="111" x2="308" y2="111" />
+        </g>
+        <path id="rangeAreaPath" fill="url(#rangeArea)" />
+        <path id="velAreaPath" fill="url(#velArea)" />
+        <path id="rangeLinePath" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round" />
+        <path id="velLinePath" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linejoin="round" />
+        <circle id="rangeDot" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5" />
+        <circle id="velDot" r="4.5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5" />
+        <text x="12" y="18" fill="#f59e0b" font-size="10" font-weight="600" class="mono">X-03 VELOCITY (km/s)</text>
+        <text x="308" y="18" text-anchor="end" fill="#38bdf8" font-size="10" font-weight="600" class="mono">LINK RANGE</text>
+      </g>
+
+      <!-- Per-node live table -->
+      <text x="24" y="310" fill="#94a3b8" font-size="11" font-weight="600" letter-spacing="1.6" class="mono">
+        NODE TELEMETRY
+      </text>
+      <g id="nodeRows" transform="translate(24 326)"></g>
+
+      <!-- Harmonic cycle progress bar -->
+      <g transform="translate(24 584)">
+        <text x="0" y="0" fill="#64748b" font-size="10" font-weight="600" letter-spacing="1.4" class="mono">
+          HARMONIC CYCLE (12.0s)
+        </text>
+        <text id="cyclePct" x="320" y="0" text-anchor="end" fill="#cbd5e1" font-size="10" font-weight="600" class="mono">
+          0.0%
+        </text>
+        <rect x="0" y="10" width="320" height="8" rx="4" fill="rgba(148, 163, 184, 0.14)" />
+        <rect id="cycleFill" x="0" y="10" width="0" height="8" rx="4" fill="#38bdf8" />
+      </g>
+    </g>
+
+    <!-- Bottom-left legend -->
+    <g transform="translate(48 676)" class="mono" font-size="11" fill="#64748b">
+      <text id="viewportReadout" x="0" y="0">VIEWPORT 1280×720</text>
+    </g>
+  </svg>
+
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const CX = 435;
+      const CY = 396;
+      const TAU = Math.PI * 2;
+      const LOOP_SECONDS = 12.0;
+
+      const ORBITS = [
+        {
+          id: "R-01",
+          name: "Relay",
+          color: "#38bdf8",
+          a: 100,
+          b: 94,
+          ecc: 0.08,
+          tiltDeg: -14,
+          period: 4.0,
+          phase0: 0.4,
+          altBase: 640,
+        },
+        {
+          id: "M-02",
+          name: "Mesh",
+          color: "#34d399",
+          a: 156,
+          b: 134,
+          ecc: 0.14,
+          tiltDeg: 28,
+          period: 6.0,
+          phase0: 2.1,
+          altBase: 1420,
+        },
+        {
+          id: "X-03",
+          name: "Probe",
+          color: "#f59e0b",
+          a: 226,
+          b: 156,
+          ecc: 0.36,
+          tiltDeg: -22,
+          period: 6.0,
+          phase0: 5.3,
+          altBase: 2860,
+        },
+        {
+          id: "S-04",
+          name: "Sentinel",
+          color: "#a78bfa",
+          a: 294,
+          b: 236,
+          ecc: 0.12,
+          tiltDeg: 11,
+          period: 12.0,
+          phase0: 3.7,
+          altBase: 5180,
+        },
+      ];
+
+      function el(tag, attrs = {}) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        return node;
+      }
+
+      // Deterministic Kepler solver: M = E - e*sin(E)
+      function solveEccentricAnomaly(meanAnomaly, e) {
+        let E = meanAnomaly;
+        for (let i = 0; i < 5; i++) {
+          E = E - (E - e * Math.sin(E) - meanAnomaly) / (1 - e * Math.cos(E));
+        }
+        return E;
+      }
+
+      function orbitPoint(orbit, t) {
+        const M = ((t / orbit.period) * TAU + orbit.phase0) % TAU;
+        const E = solveEccentricAnomaly(M < 0 ? M + TAU : M, orbit.ecc);
+        const lx = orbit.a * (Math.cos(E) - orbit.ecc);
+        const ly = orbit.b * Math.sin(E);
+        const rad = (orbit.tiltDeg * Math.PI) / 180;
+        const cosT = Math.cos(rad);
+        const sinT = Math.sin(rad);
+        const x = CX + lx * cosT - ly * sinT;
+        const y = CY + lx * sinT + ly * cosT;
+        const rPx = Math.hypot(lx, ly);
+        const rNorm = rPx / orbit.a;
+        const speedKms = 3.2 * Math.sqrt(Math.max(0.2, 2.0 / Math.max(0.35, rNorm) - 1.0)) + 2.4;
+        const altitudeKm = Math.round(orbit.altBase * rNorm);
+        const phaseDeg = (((Math.atan2(ly, lx) * 180) / Math.PI) + 360) % 360;
+        return { x, y, rNorm, speedKms, altitudeKm, phaseDeg };
+      }
+
+      // Build static deterministic starfield (LCG)
+      const starsGroup = document.getElementById("stars");
+      let seed = 133742;
+      const rand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      for (let i = 0; i < 88; i++) {
+        const sx = rand() * 1280;
+        const sy = rand() * 720;
+        const sr = 0.6 + rand() * 1.35;
+        const op = 0.14 + rand() * 0.45;
+        starsGroup.appendChild(
+          el("circle", {
+            cx: sx.toFixed(1),
+            cy: sy.toFixed(1),
+            r: sr.toFixed(2),
+            fill: i % 5 === 0 ? "#bae6fd" : "#e2e8f0",
+            opacity: op.toFixed(2),
+          })
+        );
+      }
+
+      // Polar graticule rings & crosshairs
+      const grat = document.getElementById("graticule");
+      for (const r of [80, 152, 224, 296]) {
+        grat.appendChild(el("circle", { cx: CX, cy: CY, r, "stroke-dasharray": r === 224 ? "2 6" : "none" }));
+      }
+      for (let deg = 0; deg < 180; deg += 30) {
+        const rad = (deg * Math.PI) / 180;
+        const dx = Math.cos(rad) * 312;
+        const dy = Math.sin(rad) * 312;
+        grat.appendChild(
+          el("line", {
+            x1: (CX - dx).toFixed(1),
+            y1: (CY - dy).toFixed(1),
+            x2: (CX + dx).toFixed(1),
+            y2: (CY + dy).toFixed(1),
+          })
+        );
+      }
+
+      // Static orbital ellipses + dynamic SVG elements
+      const orbitPathsGroup = document.getElementById("orbitPaths");
+      const trailsGroup = document.getElementById("trails");
+      const nodesGroup = document.getElementById("nodes");
+      const rowsGroup = document.getElementById("nodeRows");
+      const relayLayer = document.getElementById("relayLayer");
+
+      const relayLine = el("line", {
+        stroke: "#34d399",
+        "stroke-width": "2.2",
+        "stroke-dasharray": "6 5",
+        filter: "url(#softGlow)",
+      });
+      const relayPulse = el("circle", {
+        r: "5",
+        fill: "#6ee7b7",
+        filter: "url(#softGlow)",
+      });
+      const relayLabel = el("text", {
+        fill: "#6ee7b7",
+        "font-size": "11",
+        "font-weight": "700",
+        "text-anchor": "middle",
+        class: "mono",
+      });
+      relayLayer.append(relayLine, relayPulse, relayLabel);
+
+      const trailSegments = [];
+      const nodeEls = [];
+      const rowEls = [];
+
+      ORBITS.forEach((orbit, idx) => {
+        // Closed SVG polyline for exact Kepler ellipse
+        const pts = [];
+        for (let k = 0; k <= 96; k++) {
+          const p = orbitPoint(orbit, (k / 96) * orbit.period);
+          pts.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+        }
+        orbitPathsGroup.appendChild(
+          el("polyline", {
+            points: pts.join(" "),
+            fill: "none",
+            stroke: orbit.color,
+            "stroke-opacity": "0.28",
+            "stroke-width": idx === 2 ? "1.6" : "1.15",
+            "stroke-dasharray": idx === 2 ? "5 4" : "none",
+          })
+        );
+
+        // Multi-segment fading motion trail
+        const segs = [];
+        const trailSteps = 18;
+        for (let s = 0; s < trailSteps; s++) {
+          const line = el("line", {
+            stroke: orbit.color,
+            "stroke-linecap": "round",
+            "stroke-width": (1.2 + (1 - s / trailSteps) * 2.6).toFixed(2),
+            "stroke-opacity": ((1 - s / trailSteps) * 0.72).toFixed(3),
+          });
+          trailsGroup.appendChild(line);
+          segs.push(line);
+        }
+        trailSegments.push(segs);
+
+        // Node visual
+        const g = el("g");
+        const halo = el("circle", {
+          r: "12",
+          fill: orbit.color,
+          opacity: "0.18",
+        });
+        const ring = el("circle", {
+          r: "7.5",
+          fill: "none",
+          stroke: orbit.color,
+          "stroke-width": "1.5",
+        });
+        const dot = el("circle", {
+          r: "3.8",
+          fill: "#f8fafc",
+          filter: "url(#softGlow)",
+        });
+        const tag = el("text", {
+          x: "13",
+          y: "-10",
+          fill: orbit.color,
+          "font-size": "11",
+          "font-weight": "700",
+          class: "mono",
+        });
+        tag.textContent = orbit.id;
+        g.append(halo, ring, dot, tag);
+        nodesGroup.appendChild(g);
+        nodeEls.push(g);
+
+        // Telemetry HUD row
+        const rowY = idx * 60;
+        const rg = el("g", { transform: `translate(0 ${rowY})` });
+        rg.appendChild(
+          el("rect", {
+            x: "0",
+            y: "0",
+            width: "320",
+            height: "50",
+            rx: "9",
+            fill: "rgba(15, 23, 42, 0.65)",
+            stroke: "rgba(148, 163, 184, 0.14)",
+          })
+        );
+        rg.appendChild(el("circle", { cx: "16", cy: "18", r: "4.5", fill: orbit.color }));
+        const idTxt = el("text", {
+          x: "26",
+          y: "22",
+          fill: "#f1f5f9",
+          "font-size": "11",
+          "font-weight": "700",
+          class: "mono",
+        });
+        idTxt.textContent = `${orbit.id} ${orbit.name}`;
+        const metricsTxt = el("text", {
+          x: "308",
+          y: "22",
+          "text-anchor": "end",
+          fill: "#cbd5e1",
+          "font-size": "10.5",
+          class: "mono",
+        });
+        rg.appendChild(
+          el("rect", {
+            x: "12",
+            y: "34",
+            width: "296",
+            height: "5",
+            rx: "2.5",
+            fill: "rgba(148, 163, 184, 0.14)",
+          })
+        );
+        const barFill = el("rect", {
+          x: "12",
+          y: "34",
+          width: "80",
+          height: "5",
+          rx: "2.5",
+          fill: orbit.color,
+        });
+        rg.append(idTxt, metricsTxt, barFill);
+        rowsGroup.appendChild(rg);
+        rowEls.push({ metricsTxt, barFill });
+      });
+
+      const meridianA = document.getElementById("meridianA");
+      const meridianB = document.getElementById("meridianB");
+      const clockReadout = document.getElementById("clockReadout");
+      const frameReadout = document.getElementById("frameReadout");
+      const fpsReadout = document.getElementById("fpsReadout");
+      const viewportReadout = document.getElementById("viewportReadout");
+      const linkBadgeBg = document.getElementById("linkBadgeBg");
+      const linkBadgeText = document.getElementById("linkBadgeText");
+      const velLinePath = document.getElementById("velLinePath");
+      const velAreaPath = document.getElementById("velAreaPath");
+      const rangeLinePath = document.getElementById("rangeLinePath");
+      const rangeAreaPath = document.getElementById("rangeAreaPath");
+      const velDot = document.getElementById("velDot");
+      const rangeDot = document.getElementById("rangeDot");
+      const cycleFill = document.getElementById("cycleFill");
+      const cyclePct = document.getElementById("cyclePct");
+
+      function updateChart(time) {
+        const windowSec = 6.0;
+        const samples = 48;
+        const x0 = 12;
+        const x1 = 308;
+        const yTop = 28;
+        const yBot = 136;
+
+        const velPts = [];
+        const rngPts = [];
+        let lastVel = { x: x1, y: yBot };
+        let lastRng = { x: x1, y: yBot };
+
+        for (let i = 0; i <= samples; i++) {
+          const frac = i / samples;
+          const st = time - windowSec * (1 - frac);
+          const p0 = orbitPoint(ORBITS[0], st);
+          const p2 = orbitPoint(ORBITS[2], st);
+          const dist = Math.hypot(p2.x - p0.x, p2.y - p0.y);
+
+          const velNorm = Math.min(1, Math.max(0, (p2.speedKms - 4.2) / 4.2));
+          const rngNorm = Math.min(1, Math.max(0, 1 - (dist - 40) / 420));
+
+          const px = x0 + frac * (x1 - x0);
+          const vy = yBot - velNorm * (yBot - yTop);
+          const ry = yBot - rngNorm * (yBot - yTop);
+
+          velPts.push(`${px.toFixed(1)},${vy.toFixed(1)}`);
+          rngPts.push(`${px.toFixed(1)},${ry.toFixed(1)}`);
+          if (i === samples) {
+            lastVel = { x: px, y: vy };
+            lastRng = { x: px, y: ry };
+          }
+        }
+
+        const velLine = `M ${velPts.join(" L ")}`;
+        const rngLine = `M ${rngPts.join(" L ")}`;
+        velLinePath.setAttribute("d", velLine);
+        velAreaPath.setAttribute("d", `${velLine} L ${x1},${yBot} L ${x0},${yBot} Z`);
+        rangeLinePath.setAttribute("d", rngLine);
+        rangeAreaPath.setAttribute("d", `${rngLine} L ${x1},${yBot} L ${x0},${yBot} Z`);
+        velDot.setAttribute("cx", lastVel.x.toFixed(1));
+        velDot.setAttribute("cy", lastVel.y.toFixed(1));
+        rangeDot.setAttribute("cx", lastRng.x.toFixed(1));
+        rangeDot.setAttribute("cy", lastRng.y.toFixed(1));
+      }
+
+      function renderScene({ frame, time, width, height, fps }) {
+        const t = Number.isFinite(time) ? time : 0;
+
+        // Subtle axial rotation on primary body
+        const spinRx = 6 + 26 * Math.abs(Math.cos(t * 0.45));
+        const spinRy = 8 + 14 * Math.abs(Math.sin(t * 0.35));
+        meridianA.setAttribute("rx", spinRx.toFixed(2));
+        meridianB.setAttribute("ry", spinRy.toFixed(2));
+
+        const states = ORBITS.map((orbit, idx) => {
+          const st = orbitPoint(orbit, t);
+          nodeEls[idx].setAttribute("transform", `translate(${st.x.toFixed(2)} ${st.y.toFixed(2)})`);
+
+          const trailSpan = orbit.period * 0.19;
+          const segs = trailSegments[idx];
+          let prev = st;
+          for (let s = 0; s < segs.length; s++) {
+            const sampleT = t - ((s + 1) / segs.length) * trailSpan;
+            const cur = orbitPoint(orbit, sampleT);
+            segs[s].setAttribute("x1", prev.x.toFixed(2));
+            segs[s].setAttribute("y1", prev.y.toFixed(2));
+            segs[s].setAttribute("x2", cur.x.toFixed(2));
+            segs[s].setAttribute("y2", cur.y.toFixed(2));
+            prev = cur;
+          }
+
+          const phaseText = `${Math.round(st.phaseDeg).toString().padStart(3, "0")}°`;
+          rowEls[idx].metricsTxt.textContent = `${phaseText} · ${st.altitudeKm} km · ${st.speedKms.toFixed(1)} km/s`;
+          const barW = Math.max(18, Math.min(296, (st.speedKms / 8.6) * 296));
+          rowEls[idx].barFill.setAttribute("width", barW.toFixed(1));
+          return st;
+        });
+
+        // Optical relay link between R-01 and X-03
+        const pRelay = states[0];
+        const pProbe = states[2];
+        const distPx = Math.hypot(pProbe.x - pRelay.x, pProbe.y - pRelay.y);
+        const lockStrength = Math.max(0, Math.min(1, 1 - (distPx - 110) / 180));
+        const locked = lockStrength > 0.25;
+
+        relayLine.setAttribute("x1", pRelay.x.toFixed(2));
+        relayLine.setAttribute("y1", pRelay.y.toFixed(2));
+        relayLine.setAttribute("x2", pProbe.x.toFixed(2));
+        relayLine.setAttribute("y2", pProbe.y.toFixed(2));
+        relayLine.setAttribute("stroke-opacity", (0.14 + lockStrength * 0.82).toFixed(3));
+        relayLine.setAttribute("stroke-dashoffset", (-t * 48).toFixed(2));
+
+        const pulseFrac = (t * 1.2) % 1;
+        relayPulse.setAttribute("cx", (pRelay.x + (pProbe.x - pRelay.x) * pulseFrac).toFixed(2));
+        relayPulse.setAttribute("cy", (pRelay.y + (pProbe.y - pRelay.y) * pulseFrac).toFixed(2));
+        relayPulse.setAttribute("opacity", (lockStrength * 0.95).toFixed(3));
+
+        const midX = (pRelay.x + pProbe.x) * 0.5;
+        const midY = (pRelay.y + pProbe.y) * 0.5 - 10;
+        relayLabel.setAttribute("x", midX.toFixed(1));
+        relayLabel.setAttribute("y", midY.toFixed(1));
+        relayLabel.setAttribute("opacity", (0.25 + lockStrength * 0.75).toFixed(3));
+        relayLabel.textContent = `${Math.round(distPx * 11.4)} km`;
+
+        linkBadgeBg.setAttribute(
+          "fill",
+          locked ? "rgba(52, 211, 153, 0.18)" : "rgba(148, 163, 184, 0.12)"
+        );
+        linkBadgeBg.setAttribute(
+          "stroke",
+          locked ? "rgba(52, 211, 153, 0.55)" : "rgba(148, 163, 184, 0.3)"
+        );
+        linkBadgeText.setAttribute("fill", locked ? "#34d399" : "#94a3b8");
+        linkBadgeText.textContent = locked ? "LINK LOCK" : "TRACKING";
+
+        // Telemetry chart & readouts
+        updateChart(t);
+
+        const secs = t.toFixed(2).padStart(5, "0");
+        clockReadout.textContent = `T+${secs}s`;
+        frameReadout.textContent = `FRAME ${String(frame ?? 0).padStart(4, "0")}`;
+        fpsReadout.textContent = `${Number(fps || 30).toFixed(1)} FPS`;
+        viewportReadout.textContent = `VIEWPORT ${width || 1280}×${height || 720}`;
+
+        const cycleFrac = ((t % LOOP_SECONDS) + LOOP_SECONDS) % LOOP_SECONDS / LOOP_SECONDS;
+        cycleFill.setAttribute("width", (cycleFrac * 320).toFixed(1));
+        cyclePct.textContent = `${(cycleFrac * 100).toFixed(1)}%`;
+      }
+
+      window.renderFrame = renderScene;
+      renderScene({ frame: 0, time: 0, width: 1280, height: 720, fps: 30 });
+    })();
+  </script>
+</body>
+</html>

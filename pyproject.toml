@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stillloom-video"
-version = "0.2.0"
-description = "Direct screen-recording demos with a JSON timeline and a local renderer"
+version = "0.3.0"
+description = "An end-to-end local video editing and composition toolkit for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE"}
@@ -25,3 +25,8 @@ Repository = "https://github.com/stillloom/demo-video-toolkit"
 
 [tool.setuptools]
 packages = ["stillloom_video"]
+
+[tool.setuptools.data-files]
+"share/stillloom-video/docs" = ["docs/*.md"]
+"share/stillloom-video/examples" = ["examples/*.py", "examples/*.html", "examples/*composition.json", "examples/*soundtrack.json", "examples/title-plate.graph.json"]
+"share/stillloom-video/skills/stillloom-video" = ["skills/stillloom-video/SKILL.md"]

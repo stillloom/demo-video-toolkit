@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "duration": 5.5,
+  "sampleRate": 48000,
+  "channels": 2,
+  "bitDepth": 16,
+  "masterVolume": 0.95,
+  "tracks": [
+    {
+      "name": "voiceover",
+      "type": "file",
+      "file": "voiceover.wav",
+      "start": 0.75,
+      "trimStart": 0.0,
+      "volume": 0.9,
+      "pan": 0.0,
+      "fadeIn": 0.03,
+      "fadeOut": 0.08
+    },
+    {
+      "name": "bed-root",
+      "type": "tone",
+      "waveform": "sine",
+      "frequency": 220,
+      "start": 0.0,
+      "duration": 5.5,
+      "volume": 0.16,
+      "pan": -0.25,
+      "fadeIn": 0.45,
+      "fadeOut": 0.9,
+      "fadeCurve": "smooth",
+      "automation": [
+        {"at": 0.0, "volume": 0.85},
+        {"at": 0.7, "volume": 1.0},
+        {"at": 4.3, "volume": 1.0},
+        {"at": 5.5, "volume": 0.5}
+      ],
+      "ducking": {
+        "source": "voiceover",
+        "amount": 0.6,
+        "threshold": 0.02,
+        "attack": 0.03,
+        "release": 0.28
+      }
+    },
+    {
+      "name": "bed-fifth",
+      "type": "tone",
+      "waveform": "triangle",
+      "frequency": 330,
+      "start": 0.0,
+      "duration": 5.5,
+      "volume": 0.09,
+      "pan": 0.25,
+      "fadeIn": 0.6,
+      "fadeOut": 1.0,
+      "fadeCurve": "smooth",
+      "ducking": {
+        "source": "voiceover",
+        "amount": 0.65,
+        "threshold": 0.02,
+        "attack": 0.03,
+        "release": 0.28
+      }
+    },
+    {
+      "name": "room-air",
+      "type": "noise",
+      "color": "pink",
+      "seed": 2026,
+      "start": 0.0,
+      "duration": 5.5,
+      "volume": 0.015,
+      "pan": 0.0,
+      "fadeIn": 0.35,
+      "fadeOut": 0.6
+    },
+    {
+      "name": "ui-cues",
+      "volume": 0.85,
+      "clips": [
+        {
+          "type": "tone",
+          "waveform": "sine",
+          "frequency": 440,
+          "endFrequency": 660,
+          "start": 0.15,
+          "duration": 0.28,
+          "volume": 0.14,
+          "pan": -0.35,
+          "fadeIn": 0.015,
+          "fadeOut": 0.18,
+          "fadeCurve": "equalPower"
+        },
+        {
+          "type": "tone",
+          "waveform": "sine",
+          "frequency": 660,
+          "start": 4.25,
+          "duration": 0.24,
+          "volume": 0.15,
+          "pan": 0.2,
+          "fadeIn": 0.01,
+          "fadeOut": 0.16,
+          "fadeCurve": "equalPower"
+        },
+        {
+          "type": "tone",
+          "waveform": "sine",
+          "frequency": 880,
+          "start": 4.43,
+          "duration": 0.42,
+          "volume": 0.16,
+          "pan": 0.35,
+          "fadeIn": 0.01,
+          "fadeOut": 0.32,
+          "fadeCurve": "smooth"
+        }
+      ]
+    }
+  ]
+}

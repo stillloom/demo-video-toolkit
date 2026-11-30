@@ -149,3 +149,11 @@ stillloom-video launch examples/weekly-launch.json --kind project --layout portr
 The `launch` MCP tool accepts the same input, kind, layout, title and output directory. It includes the original recording in a movable editing project and checks the encoded MP4 before writing the player. MCP also exposes `reframe`, `verify`, `export_video`, `presenter`, `import_subtitles`, `transcribe`, `narrate`, `bundle` and `doctor`. Speech transcription needs the optional `speech` extra.
 
 The Claude plugin can be installed from this repository with `/plugin install stillloom-video --marketplace stillloom/demo-video-toolkit`. With an older client, use `/plugin marketplace add stillloom/demo-video-toolkit` followed by `/plugin install stillloom-video@stillloom`. Install uv and FFmpeg on the machine that runs the agent. The browser recorder additionally needs the matching Chromium binary. Install it from the same toolkit environment with `python -m playwright install chromium`.
+
+## Direct an edit using MCP alone
+
+Use `guide` to read a format, then pass your complete JSON object to `save_document(path, document, kind)`. Relative asset paths resolve beside the saved document. Use `read_document` to retrieve it for revision. `compose` renders general layered scenes and `render` renders screen-demo shots. `cut`, `join`, `assemble`, `mix` and `render_graph` support custom edits. `html` renders local web artwork. To run an explicitly authored Python program, use the CLI or the public `render_frames` Python API.
+
+For design feedback, render a PNG at the timestamp where the viewer should understand the shot. When using a client that can receive images over MCP, `frame` returns a rendered screen-demo frame inline and `storyboard` returns an overview from any finished movie.
+
+Use `compose_frame(project, at)` for an inline PNG from the general JSON compositor. It samples the same clock and callback as `compose`.
