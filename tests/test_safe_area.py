@@ -464,6 +464,48 @@ class SafeAreaMovieTest(unittest.TestCase):
         self.assertGreater(int(right_px[2]), 180)
         self.assertLess(int(right_px[0]), 80)
 
+    def test_edit_list_trimmed_mp4_skips_discarded_packets(self) -> None:
+        colors = [
+            (240, 20, 20),
+            (20, 240, 20),
+            (20, 20, 240),
+            (240, 240, 20),
+            (20, 240, 240),
+            (240, 20, 240),
+        ]
+        full = _make_color_sequence_mp4(
+            self.root / "full.mp4",
+            colors,
+            width=80,
+            height=60,
+            fps=10,
+            bframes=2,
+        )
+        trimmed = self.root / "trimmed.mp4"
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-y",
+                "-ss",
+                "0.2",
+                "-i",
+                str(full),
+                "-c",
+                "copy",
+                str(trimmed),
+            ],
+            check=True,
+        )
+        # At playback t=0.0 -> original frame 2 (Blue); at t=0.25 -> original frame 4 (Cyan).
+        for at_sec, expected_rgb in ((0.0, colors[2]), (0.25, colors[4])):
+            out = self.root / f"trim_{at_sec:.2f}.png"
+            safe_area(trimmed, out, at=at_sec)
+            arr = np.asarray(Image.open(out))
+            np.testing.assert_allclose(arr[30, 40], expected_rgb, atol=6)
+
     def test_safe_local_paths_with_special_characters(self) -> None:
         tricky_dir = self.root / "social 50% review"
         tricky_dir.mkdir()
@@ -547,6 +589,37 @@ class SafeAreaSafetyAndValidationTest(unittest.TestCase):
         fake_png.write_text("not actually a png", encoding="utf-8")
         with self.assertRaises(ValueError):
             safe_area(fake_png, out)
+
+        renamed_jpg = self.root / "disguised.png"
+        Image.new("RGB", (32, 32), (10, 20, 30)).save(renamed_jpg, format="JPEG")
+        with self.assertRaises(ValueError):
+            safe_area(renamed_jpg, out)
+
+        audio_only = self.root / "audio_only.mp4"
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-y",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=440:duration=0.3",
+                "-c:a",
+                "aac",
+                str(audio_only),
+            ],
+            check=True,
+        )
+        with self.assertRaises(ValueError):
+            safe_area(audio_only, out)
+
+        uncreated_dir = self.root / "never_created"
+        with self.assertRaises(ValueError):
+            safe_area(self.mp4, uncreated_dir / "review.png", at=10.0)
+        self.assertFalse(uncreated_dir.exists())
 
         # Invalid at values
         for bad_at in (-0.1, math.nan, math.inf, -math.inf, True, "0"):
