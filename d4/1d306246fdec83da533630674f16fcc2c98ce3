@@ -1,0 +1,252 @@
+examples/launch.sequence.json
+  s_55a2212b3352e7::t_cf93e71eb58386 1-27
+skills/stillloom-video/SKILL.md
+  s_e22392deba8098::t_d0475437f74713 15-20
+  s_3714c02ab7add9::t_36ff91ba8722f6 1-14,21-132
+examples/chapters.json
+  s_e22392deba8098::t_7825ac222ada6f 1-5
+README.md
+  s_e22392deba8098::t_d0475437f74713 20,22-23
+  s_e22392deba8098::t_e20a096bb3b308 3,7-19,21,24-48,92
+  s_e22392deba8098::t_b4a018b79ba39d 5,61,81
+  s_e22392deba8098::t_7aab6de94bec90 6,82
+stillloom_video/export.py
+  s_98efc3bc2e2621::t_57cb6dde055904 352
+  s_98efc3bc2e2621::t_858047b031065d 1-145,152-154,156-218,220-351,353-479,481-539,541-560,562,564-655,657-821,823-849,852-853,855,857-1003,1005-1025
+  s_98efc3bc2e2621::t_96dc971de70bf7 1004
+  s_98efc3bc2e2621::t_0c05cef2acb7b6 540,561,563
+  s_98efc3bc2e2621::t_f6bd8608456913 219
+  s_98efc3bc2e2621::t_cc6e444422b17f 822,850-851,854,856
+  s_98efc3bc2e2621::t_287c063ec92027 656
+  s_98efc3bc2e2621::t_24df06d2786262 146-151,155
+  s_98efc3bc2e2621::t_8659d420e25dcc 480
+pyproject.toml
+  s_e22392deba8098::t_417d6ebb125235 15
+  s_e22392deba8098::t_f36cb07741ce43 7,12-14,16-17,20
+tests/test_mcp_server.py
+  s_3714c02ab7add9::t_d107b4b7e31500 153-167
+  s_3714c02ab7add9::t_b0415592c8e937 1-152,168-306
+stillloom_video/media.py
+  s_e22392deba8098::t_0aaf36feddf49e 467,472,474,489,559,597,606,648,664,688-689,705,753,813,823-824,854-858,882,885,894
+docs/desktop.md
+  s_73e5697b18c982::t_7f79827140fd9d 1-100
+stillloom_video/layout.py
+  s_e22392deba8098::t_a3bf90f4e72085 4-60
+  s_e22392deba8098::t_e2a7f158dcdc02 1-3
+docs/export.md
+  s_98efc3bc2e2621::t_08aa51ee087e14 1-94
+tests/test_verify.py
+  s_f70efc5e0654fc::t_e8c07b5a5f9199 167-183
+  s_f70efc5e0654fc::t_c2086fe5d3f9a8 1-166,184-227,262-427
+  s_f70efc5e0654fc::t_5ec7cbc8858314 228-261
+stillloom_video/project.py
+  s_e22392deba8098::t_273910bcd05577 185-188,204,538-541
+  s_e22392deba8098::t_2b7404d90e5f09 38,449-467,514,532-533
+  s_e22392deba8098::t_7cde08c1c17e7f 542-550
+  s_e22392deba8098::t_3d4d7ee350b9cb 406-448,512-513,534-537
+  s_e22392deba8098::t_417d6ebb125235 41-42,270-293,330,396
+  s_e22392deba8098::t_808873337fc253 182-184,205,500-503,511
+  s_e22392deba8098::t_ee18be08107e40 39,206-207
+docs/presenter.md
+  s_1c46fea9afa337::t_1837cb5a730f10 1-136
+stillloom_video/desktop.py
+  s_73e5697b18c982::t_678570c671de99 98-101
+  s_73e5697b18c982::t_151403dff5bf22 46-54
+  s_73e5697b18c982::t_b4d6a2699360d5 1-18,31-45,55-97,102-236,244-496,507-1103,1107-1130
+  s_73e5697b18c982::t_9a5d75fd7b024c 237-243
+  s_73e5697b18c982::t_67806f57022a0d 1104-1106
+  s_73e5697b18c982::t_6e19f2887e468b 19-30
+  s_73e5697b18c982::t_740048022ef6db 497-506
+.claude-plugin/marketplace.json
+  s_e22392deba8098::t_899c947788476c 1-11,14
+  s_e22392deba8098::t_0ae31571c0b238 12-13
+stillloom_video/verify.py
+  s_f70efc5e0654fc::t_28487080fafef8 1-106,117-207,209,211-1156
+  s_f70efc5e0654fc::t_87f1360231e449 208,210
+  s_f70efc5e0654fc::t_8353c898671104 107-116
+docs/subtitles.md
+  s_85938bdde0abcc::t_0b6d3fd5a1fd2e 30-31,62,64,75
+  s_85938bdde0abcc::t_b628d486964f87 1-29,32-61,63,65-74,76-85
+stillloom_video/sequence.py
+  s_55a2212b3352e7::t_8d4786fafa3b57 1-58,60-402,414-422,424-1028,1030-1293,1302-1313,1315-1405,1431,1434-1578
+  s_e22392deba8098::t_bc962ad147e7b2 59,403-413,423,1294-1301,1314,1406-1430,1432-1433
+  s_55a2212b3352e7::t_49718cf1998d73 1029
+stillloom_video/overlays.py
+  s_ccbea58d1ea3c1::t_84d8ebcf77a9ff 1-790,792-793,798-1998
+  s_ccbea58d1ea3c1::t_4e45e8b7cfc5de 791,794-797
+tests/test_presenter.py
+  s_1c46fea9afa337::t_a45b2289ae34dd 1-547
+stillloom_video/player.py
+  s_e22392deba8098::t_7825ac222ada6f 1-81
+  s_e22392deba8098::t_71cca3fb0b2d54 82-113
+tests/test_render.py
+  s_e22392deba8098::t_e20a096bb3b308 117
+  s_e22392deba8098::t_7cde08c1c17e7f 104-116,118-119
+.github/workflows/test.yml
+  s_e22392deba8098::t_d65a1323dc0c0a 1-14
+docs/verify.md
+  s_f70efc5e0654fc::t_91be55b7369c3e 1-166
+stillloom_video/compositor.py
+  s_e22392deba8098::t_273910bcd05577 231,256-258,378-382,384-390,392-397,410,654-657,661
+  s_e22392deba8098::t_2b7404d90e5f09 226-229,588-603,628-629,638,680-682,684-693
+  s_e22392deba8098::t_3d4d7ee350b9cb 25,230,658-659
+  s_e22392deba8098::t_808873337fc253 27,250,253-255,273,330-331,406,483,678
+  s_e22392deba8098::t_417d6ebb125235 26,28,348,356-357,362,368-369,391,455,489-493
+  s_e22392deba8098::t_0acd609ab20567 251-252
+stillloom_video/presenter.py
+  s_1c46fea9afa337::t_dd5b671e4b23bb 1-594
+stillloom_video/window.py
+  s_e22392deba8098::t_808873337fc253 1-7,9-53
+  s_e22392deba8098::t_9855aefd1c8732 8
+stillloom_video/alpha.py
+  s_e22392deba8098::t_0aaf36feddf49e 1-24
+stillloom_video/tracks.py
+  s_e22392deba8098::t_417d6ebb125235 1-21
+tests/test_sequence.py
+  s_55a2212b3352e7::t_98b08891f7d8ea 1-238,242-316,321-322,325-372,375-376,378-379,381-622
+  s_55a2212b3352e7::t_139750ec666d90 373-374,377,380
+  s_55a2212b3352e7::t_fb464772f14ae8 317-320,323-324
+  s_55a2212b3352e7::t_cd51bf042d1802 239-241
+tests/test_reframe.py
+  s_e22392deba8098::t_1ddd5f4ae7185d 48-61
+  s_e22392deba8098::t_d65a1323dc0c0a 1-47
+stillloom_video/mcp_server.py
+  s_e22392deba8098::t_7cde08c1c17e7f 14,89
+  s_f70efc5e0654fc::t_67fdf56598a69d 1-13,15-88,90-220,247-265
+  s_e22392deba8098::t_d0475437f74713 221-246
+docs/coverage.md
+  s_e22392deba8098::t_e20a096bb3b308 1-16
+.claude-plugin/plugin.json
+  s_e22392deba8098::t_899c947788476c 1-20
+stillloom_video/pointer.py
+  s_e22392deba8098::t_3d4d7ee350b9cb 1-62
+docs/camera.md
+  s_e22392deba8098::t_1ddd5f4ae7185d 27-44
+  s_e22392deba8098::t_d65a1323dc0c0a 1-26
+  s_e22392deba8098::t_2b7404d90e5f09 45-55
+docs/agents.md
+  s_e22392deba8098::t_b4a018b79ba39d 141-151
+  s_3714c02ab7add9::t_6ece7ed6cdc2db 1-140
+tests/test_desktop.py
+  s_73e5697b18c982::t_20dbee1c5d9761 442-494
+  s_73e5697b18c982::t_35535593a6c835 336-337,339
+  s_73e5697b18c982::t_fe956350bb60c8 530-538
+  s_73e5697b18c982::t_622392d445d2fa 16-17
+  s_73e5697b18c982::t_978e687875629d 1-15,18-335,338,340-441,495-529,539-750
+stillloom_video/cli.py
+  s_e22392deba8098::t_a3bf90f4e72085 162-163
+  s_e22392deba8098::t_b4ffaa723d8585 33,66,89-93,100-101,106-108,154-156
+  s_e22392deba8098::t_417d6ebb125235 82-88,136-141
+  s_e22392deba8098::t_7825ac222ada6f 14,23,94-99,109-114,177
+  s_e22392deba8098::t_0aaf36feddf49e 24,43,115-117,169,178
+  s_e22392deba8098::t_b2c58434ccc748 48-65,67-81,118-135,142-144,161,189
+stillloom_video/subtitles.py
+  s_85938bdde0abcc::t_f27949a4dbaa5f 1-582,590-711
+  s_e22392deba8098::t_e5d74264a28f31 583-589
+tests/test_export.py
+  s_98efc3bc2e2621::t_430e3e67f3bfba 1-366,469-493,495-597
+  s_98efc3bc2e2621::t_4da09949117cbb 367-468
+  s_98efc3bc2e2621::t_963f8dc96bcd63 494
+tests/test_subtitles.py
+  s_e22392deba8098::t_b4ffaa723d8585 482-484,501-511,537-539,548
+  s_85938bdde0abcc::t_1d5e319c4e5de9 1-481,485-500,512-536,540-547,549-595
+docs/sequence.md
+  s_55a2212b3352e7::t_54392c75f27182 1-190
+  s_e22392deba8098::t_d0475437f74713 191-194
+examples/voiceover.txt
+  s_e22392deba8098::t_520cc1ecd88f99 1
+examples/weekly-launch.json
+  s_e22392deba8098::t_fd8380b0480361 1-118
+examples/weekly-narrated.sequence.json
+  s_e22392deba8098::t_763feb2ca2ea67 1-10
+stillloom_video/doctor.py
+  s_e22392deba8098::t_262573d169c562 1-30
+stillloom_video/launch.py
+  s_e22392deba8098::t_3b4ff21c93456d 1-67
+stillloom_video/narration.py
+  s_e22392deba8098::t_0fced7fe4d9bd1 1-47
+stillloom_video/presets.py
+  s_e22392deba8098::t_20564533c2b665 1-21
+tests/test_launch.py
+  s_e22392deba8098::t_6af96796fa8484 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "d41d306246fdec83da533630674f16fcc2c98ce3",
+  "prompts": {},
+  "sessions": {
+    "s_1c46fea9afa337": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-a6894b25-b481-4c9e-988f-e9460e104903",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_3714c02ab7add9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-02da4d12-bda9-47c7-bc8e-63038907a859",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_55a2212b3352e7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-8e867a5e-ab08-46ab-a77d-3f5bf3f10cdb",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_73e5697b18c982": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-299107fd-db24-4484-921c-ea42c2ef3ec7",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_85938bdde0abcc": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-82ef5010-24de-45f2-85b7-f0922646aab1",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_98efc3bc2e2621": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-426d14d5-3bef-4091-9ae0-5d14e7a4d0f3",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_ccbea58d1ea3c1": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f699a0ff-8803-4b88-b94d-514dd579efb6",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_f70efc5e0654fc": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-21cde09f-427e-4477-821c-8f0558ca3e3e",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
