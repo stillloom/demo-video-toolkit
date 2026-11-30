@@ -1,0 +1,55 @@
+stillloom_video/recipe.py
+  s_90bc112eb7dd9b::t_2c5b1765643a90 25
+stillloom_video/mcp_server.py
+  s_90bc112eb7dd9b::t_9855eefca95ea0 306,310
+stillloom_video/cli.py
+  s_90bc112eb7dd9b::t_88504e4431b4dc 115-119
+  s_90bc112eb7dd9b::t_b639c3152aed08 212
+  s_90bc112eb7dd9b::t_b2dc452c5ea115 334-336
+stillloom_video/subtitles.py
+  s_90bc112eb7dd9b::t_ade21f5fa531aa 5,15
+  s_90bc112eb7dd9b::t_c3b8388da98154 343-349,360,367-368
+  s_90bc112eb7dd9b::t_5c74400f376d10 689-690,699-747
+README.md
+  s_f8ca95e56c6f76::t_213c8c22b4beb8 91
+docs/coverage.md
+  s_f8ca95e56c6f76::t_dc9ee22e47b2b6 12
+docs/subtitles.md
+  s_f8ca95e56c6f76::t_c61cdbbc175ad1 86-108
+examples/confirmation-first.recipe.json
+  s_f8ca95e56c6f76::t_a0481e9f2f9ff5 1-8
+examples/weekly-captions.vtt
+  s_f8ca95e56c6f76::t_2f91ca16ab5445 1-10
+pyproject.toml
+  s_f8ca95e56c6f76::t_6a7e38b1d2a03e 31
+skills/stillloom-video/SKILL.md
+  s_f8ca95e56c6f76::t_c6dea7d6cff5c7 17
+tests/test_mcp_server.py
+  s_f8ca95e56c6f76::t_9c3f96a89441c1 116
+tests/test_select_cues.py
+  s_f8ca95e56c6f76::t_1bdf63b045cd9a 1-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "ebbe74d0848516e6d0bbfed91ec4491861ed06c0",
+  "prompts": {},
+  "sessions": {
+    "s_90bc112eb7dd9b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-61f4b589-62f3-461d-9b27-f601aa2cf9f6",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_f8ca95e56c6f76": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22b7b-a575-7f81-81d4-8330fdee2917",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
