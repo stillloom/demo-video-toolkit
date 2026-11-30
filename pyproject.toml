@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stillloom-video"
-version = "0.3.1"
+version = "0.4.0"
 description = "An end-to-end local video editing and composition toolkit for AI agents"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -31,3 +31,6 @@ packages = ["stillloom_video"]
 "share/stillloom-video/examples" = ["examples/*.py", "examples/*.html", "examples/*.json", "examples/*.jpg", "examples/*.png", "examples/*.mp4", "examples/*.wav", "examples/*.txt"]
 "share/stillloom-video/research/fixture" = ["research/fixture/settings.html"]
 "share/stillloom-video/skills/stillloom-video" = ["skills/stillloom-video/SKILL.md"]
+
+"share/stillloom-video/launch/product-hunt" = ["launch/product-hunt/pull_the_thread.py", "launch/product-hunt/thread_score.py", "launch/product-hunt/weave.recipe.json"]
+"share/stillloom-video/launch/product-hunt/media" = ["launch/product-hunt/media/loom-take.mp4"]

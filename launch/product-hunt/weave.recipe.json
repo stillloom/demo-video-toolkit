@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "inputs": {"source": "media/loom-take.mp4", "scene": "pull_the_thread.py"},
+  "steps": [
+    {"id": "film", "op": "program", "args": {"program": {"ref": "scene"},
+      "params": {"source": {"ref": "source"}, "strips": 24, "foil": "#da5930",
+        "title": "Stillloom", "tagline": "Video editing for your agent.", "credit": "github.com/stillloom"}},
+      "out": "pull-the-thread.mp4"}
+  ]
+}

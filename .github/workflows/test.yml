@@ -20,6 +20,8 @@ jobs:
           stillloom-video guide direction
           stillloom-video start effect -o editable
           stillloom-video recipe editable/color-wipe.recipe.json -o rendered
+          stillloom-video start weave -o loom
+          stillloom-video recipe loom/weave.recipe.json --frame film --at 7 -o knot.png
           stillloom-video guide clips
           stillloom-video operations > operations.json
           stillloom-video new composition -o composition.json

@@ -20,10 +20,8 @@ Give Claude Code or another coding agent a recording, a script or an empty canva
 
 ## First maker comment
 
-I wanted to be able to tell my coding agent, “Keep the click, cut the wait, then hold on the confirmation long enough to read it.”
+The launch film starts with a working browser loom. We recorded one click, cut the recording into strips, bent each strip through a knot, then put the picture back together in three sizes. You can replace that take with your own footage and run the same edit.
 
-That last part was surprisingly easy to get wrong. In our test recording the click happens on the right, and the result appears on the left. A camera that follows the cursor misses the point of the demo. Stillloom lets the agent name the result, preview the exact frame and change the edit before it renders.
+Try telling your agent, “Open the weave starter. Use my clip, turn the copper silver and show me the knot at seven seconds.” The agent can return that frame while you decide whether to keep the edit. The footage, motion, soundtrack and final title are all yours to revise.
 
-It works from the other direction, too. Start with an empty canvas and the agent can draw every frame in Python, animate an HTML scene, add a soundtrack and make a vertical version with its own layout. The source for the launch film is in the repo.
-
-If you try it on one of your recordings, what was the first edit you wanted to make that your agent struggled with?
+What is the first thing you would ask your agent to do with a recording of your product?

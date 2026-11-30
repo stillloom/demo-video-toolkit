@@ -145,3 +145,5 @@ Copy or symlink `skills/stillloom-video` into your agent's skills directory:
 - Project-local (Claude Code): `.claude/skills/stillloom-video/`
 - User-global (Claude Code): `~/.claude/skills/stillloom-video/`
 - Cross-agent standard path: `~/.agents/skills/stillloom-video/`
+
+For an optical effect on footage, `start("weave", output)` creates a runnable film with textured ribbon geometry, a score, editable title and two layouts. Use `recipe_frame` to inspect a chosen step and time, then adjust the recipe or program before the full render.

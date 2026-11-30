@@ -2,9 +2,9 @@
 
 An end-to-end open-source video editing toolkit for AI agents. Start with footage, a browser workflow or an empty canvas. Cut and join clips, animate layered artwork, mix a soundtrack, inspect individual frames and encode the result locally. Claude Code, Cursor, Codex and other agents can use the same files and commands.
 
-[Watch the launch film](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-launch.mp4) · [Watch the four-scene reel](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4) · [Rebuild the reel](examples/make_reel.py) · [Watch a narrated screen demo](examples/weekly-launch.mp4) · [Edit its timeline](examples/weekly-launch.json) · [See feature coverage](docs/coverage.md)
+[Watch Pull the Thread](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.4.0/pull-the-thread.mp4) · [Watch the four-scene reel](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4) · [Rebuild the reel](examples/make_reel.py) · [Watch a narrated screen demo](examples/weekly-launch.mp4) · [Edit its timeline](examples/weekly-launch.json) · [See feature coverage](docs/coverage.md)
 
-[![Four frames from the reel showing animated type, procedural waves, orbital telemetry and a recorded confirmation](examples/reel-preview.jpg)](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4)
+[![A screen recording pulled into a copper knot](launch/product-hunt/media/thread-poster.jpg)](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.4.0/pull-the-thread.mp4)
 
 For a first render, run `stillloom-video start` to list runnable workflows. For example, `stillloom-video start effect -o my-edit` copies the footage, editable Python effect, soundtrack and recipe. Execute the returned `cli` argument list or the `mcp` tool call. To use your own recording, append `--bind footage=/path/to/recording.mp4` to the effect command or set `bindings.footage` in the MCP arguments.
 

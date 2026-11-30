@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "url": "loom-instrument.html",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "fps": 30,
+  "timeout": 10,
+  "leadIn": 0.92,
+  "tail": 0.75,
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "padding": 0.06,
+    "radius": 18,
+    "background": ["#11080c", "#240f17"]
+  },
+  "flyIn": null,
+  "steps": [
+    {
+      "action": "click",
+      "selector": "#pull-btn",
+      "hold": 2.4,
+      "padding": 0.014,
+      "zoom": {
+        "scale": 1.45,
+        "ease": 0.35,
+        "lead": 0.15,
+        "duration": 1.8
+      }
+    }
+  ]
+}
