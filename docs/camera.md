@@ -53,3 +53,28 @@ Use `poses` to animate the entire window, its chrome and its shadow. Each pose h
            {"at": 3.8},
            {"at": 5.4, "yaw": 16, "x": 0.04, "scale": 1.08}]}
 ```
+
+## Track a target in imported footage
+
+Select a distinctive label, icon or textured object in the first frame of the interval.
+Measure its left, top, width and height as fractions of the source width and height.
+For example, follow the “Weekly summary” label as the settings recording pans upward:
+
+```sh
+stillloom-video recipe examples/track-target.recipe.json -o tracking-demo
+stillloom-video verify tracking-demo/track.json tracking-demo/tracked.mp4
+```
+
+For another recording, run the tracking step directly:
+
+```sh
+stillloom-video track-target take.mp4 --rect 0.09 0.36 0.25 0.1 --start 1 --end 3 -o tracked.json
+stillloom-video frame tracked.json --at 2 -o review.png
+stillloom-video render tracked.json -o tracked.mp4
+```
+
+The project plays the full recording. The spotlight follows the selected patch during the requested interval.
+Adjust its initial `rect` or later `keyframes` in the JSON, or copy the spotlight into another project for the same source.
+If the match loses confidence, the spotlight ends at that frame. The tracking report sets `stopped_early` and gives the time in `lost_at`. The tracker follows translations at a fixed size. Repeated icons can give ambiguous matches. Split the interval at cuts or occlusions and select a fresh patch when its appearance changes.
+
+Python and MCP expose `track_target`. Recipes use the operation name `track-target`.

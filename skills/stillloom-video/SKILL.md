@@ -14,6 +14,7 @@ Start with the intended cut. Identify what the viewer should see or hear at the 
 | Use existing media | Probe and storyboard the recording. Trim, join, retime and mix using `cut`, `join`, `assemble` and `mix`. |
 | Draw or code a scene | Use layered JSON for spatial layouts and keyframes, HTML for DOM/Canvas/WebGL, or a Python frame program for arbitrary pixels. Use a filter graph for FFmpeg filters, stream maps and codecs. |
 | Invent a new effect on footage | Open the recording with the Python clip API. Compose `trim`, `speed`, `transform`, `overlay` and `concatenate`. Put reusable inputs in a `build(params)` factory. Edit audio with the mixer and supply it when encoding. Read `guide clips` and `guide programs`. |
+| Follow a moving control in imported footage | Select its normalized source rectangle and run `track-target` (MCP `track_target`). Inspect the generated spotlight keyframes with `frame` and edit the track before rendering. Read `guide camera`. |
 | Connect several tools | Discover parameters with `operations`, write a recipe using named file references, then call `plan_recipe` and `run_recipe`. Use `until` to inspect an intermediate. Read `guide recipes`. |
 | Produce several aspect ratios | Look up dimensions with `profiles`. Use `reframe` for a directed recording, `adapt` with per-layer overrides for a composition, and `deliver` for the final batch. Inspect captions and the result using `safe_area`. Read `guide social`. |
 

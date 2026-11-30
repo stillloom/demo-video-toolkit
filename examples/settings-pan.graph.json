@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "inputs": ["settings.mp4"],
+  "filter": "[0:v]trim=duration=2,crop=w=768:h=432:x=0:y=40*t[v]",
+  "video": "[v]",
+  "encoding": {"c:v": "libx264", "pix_fmt": "yuv420p"}
+}

@@ -112,6 +112,12 @@ def parser():
     subtitles = commands.add_parser("import-subtitles", help="Add SRT or WebVTT cues to a copy of a project")
     subtitles.add_argument("project", type=Path)
     subtitles.add_argument("captions", type=Path)
+    track = commands.add_parser("track-target", help="Follow a source rectangle and write an editable spotlight project")
+    track.add_argument("source", type=Path)
+    track.add_argument("--rect", type=float, nargs=4, required=True, metavar=("X", "Y", "W", "H"),
+                       help="Normalized rectangle on the first tracked frame")
+    track.add_argument("--start", type=float, default=0.0)
+    track.add_argument("--end", type=float)
     speech = commands.add_parser("transcribe", help="Generate timed subtitles with local Whisper")
     speech.add_argument("source", type=Path)
     speech.add_argument("--model", default="tiny")
@@ -195,7 +201,7 @@ def parser():
     player.add_argument("--chapters", type=Path)
     player.add_argument("--captions", type=Path)
     player.add_argument("--language", default="en")
-    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, speech, player, launch):
+    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, track, speech, player, launch):
         sub.add_argument("-o", "--output", required=True, type=Path)
     return cli
 
@@ -308,6 +314,9 @@ def run(args):
     if args.command == "verify":
         from .verify import verify
         return verify(args.project, args.movie, args.samples)
+    if args.command == "track-target":
+        from .tracking import track_target
+        return track_target(args.source, args.output, args.rect, start=args.start, end=args.end)
     if args.command == "import-subtitles":
         from .subtitles import import_subtitles
         return import_subtitles(args.project, args.captions, args.output)

@@ -231,6 +231,8 @@ def create_server() -> Any:
 
     from .compare import compare
     server.add_tool(compare, description="Compare a reference PNG with an exact frame of any finished movie.")
+    from .tracking import track_target
+    server.add_tool(track_target, description="Follow a source rectangle and write editable spotlight keyframes.")
     from .analyze import analyze
     server.add_tool(analyze)
     from .edit import cut, join
