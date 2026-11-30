@@ -3,6 +3,7 @@
 import importlib
 import inspect
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -25,6 +26,7 @@ _BUILTINS = {
     "safe-area": "safe_area.safe_area", "storyboard": "storyboard.storyboard", "export": "export.export_video",
     "deliver": "delivery.deliver", "bundle": "player.bundle",
 }
+_FRAME_OPS = ("shot", "compose", "program", "html")
 
 
 def _shot(project: Path, output: Path, at: float | None = None, alpha: bool = False):
@@ -122,6 +124,37 @@ def _expand(value, refs, *, checking):
     return str(path)
 
 
+def _referenced_names(value) -> set[str]:
+    if isinstance(value, list):
+        names: set[str] = set()
+        for item in value:
+            names.update(_referenced_names(item))
+        return names
+    if not isinstance(value, dict):
+        return set()
+    if "ref" in value:
+        return {value["ref"]}
+    names = set()
+    for item in value.values():
+        names.update(_referenced_names(item))
+    return names
+
+
+def _dependencies(steps: list[dict], target_id: str) -> list[dict]:
+    by_id = {entry["id"]: entry for entry in steps}
+    needed: set[str] = set()
+    stack = [name for name in _referenced_names(by_id[target_id]["args"]) if name in by_id]
+    while stack:
+        dep = stack.pop()
+        if dep in needed:
+            continue
+        needed.add(dep)
+        for parent in _referenced_names(by_id[dep]["args"]):
+            if parent in by_id and parent not in needed:
+                stack.append(parent)
+    return [entry for entry in steps if entry["id"] in needed]
+
+
 def _prepare(path, bindings, extensions):
     doc = json.loads(path.read_text("utf-8"), object_pairs_hook=_reject_duplicate_keys,
                      parse_constant=_reject_nonfinite)
@@ -185,6 +218,82 @@ def _argument(value, annotation, base):
     return value
 
 
+def _execute_step(step, dest: Path, refs, base: Path, extensions, *, overrides: dict | None = None):
+    key, op = step["id"], step["op"]
+    fn = _operation(op, extensions)
+    hints = get_type_hints(fn)
+    try:
+        values = _expand(step["args"], refs, checking=False)
+        args = {k: _argument(v, hints.get(k), base) for k, v in values.items()}
+        if overrides:
+            args.update(overrides)
+        result = fn(output=dest, **args)
+        if not dest.exists():
+            raise ValueError("operation produced no output")
+        return result
+    except (OSError, ValueError, RuntimeError, TypeError) as exc:
+        raise ValueError(f"step {key!r} ({op}) failed: {exc}") from exc
+
+
+def _check_frame_output(output: Path, protected: list[Path]) -> Path:
+    output = Path(output).absolute()
+    if output.exists() and output.is_dir():
+        raise ValueError(f"frame output is a directory: {output}")
+    resolved = output.resolve()
+    for path in protected:
+        if resolved == path or (path.is_dir() and resolved.is_relative_to(path)):
+            raise ValueError("frame output cannot overwrite the recipe or an input asset")
+        if output.exists():
+            try:
+                if output.samefile(path):
+                    raise ValueError("frame output cannot overwrite the recipe or an input asset")
+            except OSError:
+                pass
+    if output.suffix.lower() != ".png":
+        raise ValueError("frame output must end in .png")
+    return output
+
+
+def recipe_frame(recipe: Path, step: str, at: float, output: Path,
+                 bindings: dict[str, str] | None = None, *,
+                 extensions: dict[str, Callable] | None = None) -> dict:
+    """Render one fresh PNG frame for a previewable recipe step, running only its transitive dependencies."""
+    recipe = Path(recipe).resolve(strict=True)
+    if isinstance(at, bool) or not isinstance(at, (int, float)) or not math.isfinite(at) or at < 0:
+        raise ValueError("at must be a finite non-negative number of seconds")
+    at = 0.0 if at == 0 else float(at)
+    refs, steps = _prepare(recipe, bindings, extensions)
+    output = _check_frame_output(output, [recipe, *refs.values()])
+    by_id = {entry["id"]: entry for entry in steps}
+    if not isinstance(step, str) or step not in by_id:
+        raise ValueError(f"unknown step {step!r}")
+    target = by_id[step]
+    if target["op"] not in _FRAME_OPS:
+        raise ValueError(
+            f"step {step!r} ({target['op']}) does not support frame previews; "
+            f"supported operations: {', '.join(_FRAME_OPS)}"
+        )
+    dependencies = _dependencies(steps, step)
+    with tempfile.TemporaryDirectory(prefix="stillloom-recipe-frame-") as temp:
+        stage = Path(temp)
+        for dep in dependencies:
+            dest = stage / dep["out"]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            _execute_step(dep, dest, refs, recipe.parent, extensions)
+            refs[dep["id"]] = dest
+        result = _execute_step(target, output, refs, recipe.parent, extensions, overrides={"at": at})
+    payload = dict(result) if isinstance(result, dict) else {}
+    return {
+        **payload,
+        "output": str(output.resolve()),
+        "recipe": recipe.name,
+        "step": target["id"],
+        "op": target["op"],
+        "at": at,
+        "dependencies": [dep["id"] for dep in dependencies],
+    }
+
+
 def run_recipe(recipe: Path, output: Path, bindings: dict[str, str] | None = None, *,
                until: str | None = None, extensions: dict[str, Callable] | None = None) -> dict:
     """Run a trusted edit recipe in a new directory. Python callers may register custom operations."""
@@ -203,21 +312,11 @@ def run_recipe(recipe: Path, output: Path, bindings: dict[str, str] | None = Non
     try:
         records = []
         for step in steps:
-            key, op = step["id"], step["op"]
             dest = stage / step["out"]
             dest.parent.mkdir(parents=True, exist_ok=True)
-            fn = _operation(op, extensions)
-            hints = get_type_hints(fn)
-            try:
-                values = _expand(step["args"], refs, checking=False)
-                args = {k: _argument(v, hints.get(k), recipe.parent) for k, v in values.items()}
-                fn(output=dest, **args)
-                if not dest.exists():
-                    raise ValueError("operation produced no output")
-            except (OSError, ValueError, RuntimeError, TypeError) as exc:
-                raise ValueError(f"step {key!r} ({op}) failed: {exc}") from exc
-            refs[key] = dest
-            records.append({"id": key, "op": op, "file": step["out"]})
+            _execute_step(step, dest, refs, recipe.parent, extensions)
+            refs[step["id"]] = dest
+            records.append({"id": step["id"], "op": step["op"], "file": step["out"]})
         manifest = {"version": 1, "recipe": recipe.name, "artifacts": records}
         (stage / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         os.rename(stage, output)

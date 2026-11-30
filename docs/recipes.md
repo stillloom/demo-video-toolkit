@@ -5,6 +5,7 @@ A recipe connects ordinary files. A step can consume the same input as another s
 ```sh
 stillloom-video operations
 stillloom-video recipe examples/social.recipe.json --plan
+stillloom-video recipe examples/social.recipe.json --frame vertical --at 1.0 -o vertical-frame.png
 stillloom-video recipe examples/social.recipe.json --until wide -o preview-build
 stillloom-video recipe examples/social.recipe.json -o release-build
 ```
@@ -29,6 +30,25 @@ stillloom-video recipe review.json --bind source=my-recording.mp4 -o review
 Within arguments use `{"ref":"input_or_step"}` wherever another operation accepts a file. Use `{"ref":"browser_take","file":"project.json"}` for a member of an output directory. References work inside lists and dictionaries, including the list of clips to join and the per-profile sources for a delivery. Names may use letters, digits, underscores and hyphens and must start with a letter. Steps can reference earlier steps and declared inputs.
 
 `operations` lists argument names, types, required fields, defaults and the JSON Schema for each operation after file references are resolved. Pass ordinary JSON values under `args`. For example, the `export` operation accepts a subject's normalized `focus`, a `profile`, `fit`, an optional `fps` and other delivery settings. The `out` field supplies the function's output argument. A successful run publishes a new directory with the artifacts and `manifest.json`. A failed run discards its staging directory.
+
+## Preview one frame from a recipe step
+
+Inspect a single PNG frame from any `shot`, `compose`, `program` or `html` step without rendering the full movie or unrelated branches of the recipe.
+
+```sh
+stillloom-video recipe examples/color-wipe.recipe.json --frame wipe --at 1.5 -o wipe-mid.png
+stillloom-video recipe examples/color-wipe.recipe.json --frame wipe --at 1.5 --bind footage=recording.mp4 -o wipe-mid.png
+```
+
+In MCP, call `recipe_frame(recipe, step, at, bindings=..., output=...)`. It returns JSON metadata (`recipe`, `step`, `op`, `at`, `dependencies`, dimensions and frame clock fields) together with inline PNG image content. Omit `output` for an ephemeral inline preview or supply a `.png` path to also save the file on disk.
+
+Frame previews execute only the selected step's transitive upstream dependencies—including artifact references nested inside lists, dictionaries and `program` `params`—inside a temporary directory, then call the operation's native `at` preview API to write a fresh PNG. Unrelated upstream steps and downstream steps are skipped.
+
+Output safety rules apply automatically:
+
+- The output path must end in `.png` and cannot overwrite the recipe file or any declared input asset (including bound inputs and input directories).
+- Temporary dependency artifacts are cleaned up automatically, and an existing output PNG is preserved untouched if validation or rendering fails.
+- `--frame` requires both `--at SECONDS` and `-o PNG`, cannot be combined with `--plan` or `--until`, and `--at` cannot be passed without `--frame`.
 
 ## Bring your own operation
 

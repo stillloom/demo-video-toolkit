@@ -284,6 +284,39 @@ def create_server() -> Any:
                    until: str | None = None) -> dict:
         from .recipe import run_recipe as execute
         return execute(recipe, output, bindings, until=until)
+
+    @server.tool(
+        structured_output=False,
+        description=(
+            "Preview one fresh PNG frame at timestamp `at` (seconds) from a named recipe step "
+            "(shot, compose, program, or html), computing only that step's transitive dependencies. "
+            "Returns JSON frame metadata and inline PNG image content; optionally saves the PNG to output."
+        ),
+    )
+    def recipe_frame(
+        recipe: Path,
+        step: str,
+        at: float,
+        bindings: dict[str, str] | None = None,
+        output: Path | None = None,
+    ) -> list[Any]:
+        from .recipe import recipe_frame as preview_recipe_frame
+        if output is not None:
+            result = preview_recipe_frame(recipe, step, at, output, bindings)
+            png_bytes = Path(result["output"]).read_bytes()
+            return [
+                TextContent(type="text", text=json.dumps(result)),
+                Image(data=png_bytes, format="png"),
+            ]
+        with tempfile.TemporaryDirectory(prefix="stillloom-mcp-recipe-frame-") as folder:
+            image = Path(folder) / "frame.png"
+            result = preview_recipe_frame(recipe, step, at, image, bindings)
+            png_bytes = image.read_bytes()
+        metadata = {k: v for k, v in result.items() if k != "output"}
+        return [
+            TextContent(type="text", text=json.dumps(metadata)),
+            Image(data=png_bytes, format="png"),
+        ]
     from .profiles import profiles
     from .delivery import deliver
     @server.tool(description="Adapt an editable layered composition to a delivery profile with optional layer-specific overrides.")

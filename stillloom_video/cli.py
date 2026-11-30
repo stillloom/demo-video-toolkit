@@ -164,10 +164,12 @@ def parser():
     starter.add_argument("starter", nargs="?")
     starter.add_argument("-o", "--output", type=Path)
     commands.add_parser("operations", help="Discover composable recipe operations and their parameters")
-    recipe = commands.add_parser("recipe", help="Plan or run a reusable editing workflow")
+    recipe = commands.add_parser("recipe", help="Plan, preview or run a reusable editing workflow")
     recipe.add_argument("recipe", type=Path)
     recipe.add_argument("--plan", action="store_true")
     recipe.add_argument("--until", help="Render through a named step for inspection")
+    recipe.add_argument("--frame", metavar="STEP", help="Preview one PNG frame from a named step")
+    recipe.add_argument("--at", type=float, metavar="SECONDS", help="Timestamp in seconds for --frame")
     recipe.add_argument("--bind", action="append", default=[], metavar="INPUT=PATH")
     recipe.add_argument("-o", "--output", type=Path)
     reference = commands.add_parser("guide", help="List installed authoring guides or read one as Markdown")
@@ -217,7 +219,7 @@ def run(args):
         from .recipe import operations
         return operations()
     if args.command == "recipe":
-        from .recipe import plan_recipe, run_recipe
+        from .recipe import plan_recipe, recipe_frame, run_recipe
         bindings = {}
         for item in args.bind:
             name, separator, path = item.partition("=")
@@ -225,7 +227,19 @@ def run(args):
                 raise ValueError("each --bind needs one distinct INPUT=PATH")
             bindings[name] = path
         if args.plan:
+            if args.frame is not None or args.at is not None or args.until is not None or args.output is not None:
+                raise ValueError("--plan cannot be combined with --frame, --at, --until, or -o/--output")
             return plan_recipe(args.recipe, bindings)
+        if args.frame is not None:
+            if args.until is not None:
+                raise ValueError("--frame cannot be combined with --until")
+            if args.at is None:
+                raise ValueError("--frame requires --at SECONDS")
+            if args.output is None:
+                raise ValueError("--frame requires -o/--output PNG")
+            return recipe_frame(args.recipe, args.frame, args.at, args.output, bindings)
+        if args.at is not None:
+            raise ValueError("--at requires --frame STEP")
         if args.output is None:
             raise ValueError("recipe needs an output directory or --plan")
         return run_recipe(args.recipe, args.output, bindings, until=args.until)
