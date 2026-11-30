@@ -1,0 +1,50 @@
+stillloom_video/cli.py
+  s_2429643423d815::t_6d0b9ffe6ab510 119-121
+  s_2429643423d815::t_d3bf1e3cf65c81 237
+  s_2429643423d815::t_75e3619389de40 374-376
+stillloom_video/export.py
+  s_2429643423d815::t_981733076f68ff 1238-1379
+  s_2429643423d815::t_a3ff45ad546788 7,30-31
+stillloom_video/recipe.py
+  s_2429643423d815::t_fd8b922d8da56f 27
+tests/test_embed_chapters.py
+  s_2429643423d815::t_c2cdf610fe265f 1-260,323-325
+  s_2429643423d815::t_170e84a506fd56 261-278,280-289,291-322
+  s_2429643423d815::t_059db59876c8a8 279,290
+README.md
+  s_2429643423d815::t_c5efe2a812d4a1 102
+docs/coverage.md
+  s_2429643423d815::t_11e9c727e88f8f 16
+docs/export.md
+  s_068f5bebbe84c1::t_d23846bba45f5f 97-125
+examples/chaptered-mp4.recipe.json
+  s_2429643423d815::t_9ad550e9933b39 1-12
+stillloom_video/mcp_server.py
+  s_068f5bebbe84c1::t_b13b7a173db9d0 337,341
+tests/test_mcp_server.py
+  s_068f5bebbe84c1::t_e4dfbc6ec9b6e1 118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "f3f22ed99af80174b4fac7c6be1d01b8057b5fb0",
+  "prompts": {},
+  "sessions": {
+    "s_068f5bebbe84c1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22bf7-5081-70d0-a388-94f94adfeb5a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_2429643423d815": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-f4dd6357-eab4-495d-bbce-e9b23aa31a71",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
