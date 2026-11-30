@@ -1,0 +1,955 @@
+{
+  "btahir/reelbird": {
+    "url": "https://github.com/btahir/reelbird",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "captions",
+      "macOS",
+      "sharing"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "diip3sh/orbit": {
+    "url": "https://github.com/diip3sh/orbit",
+    "topics": [
+      "zoom",
+      "cursor",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "MinhOmega/Capturia": {
+    "url": "https://github.com/MinhOmega/Capturia",
+    "topics": [
+      "zoom",
+      "cursor"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "4ndreello/mochi-recorder": {
+    "url": "https://github.com/4ndreello/mochi-recorder",
+    "topics": [
+      "linux"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "prashantGit24/ZoomArc": {
+    "url": "https://github.com/prashantGit24/ZoomArc",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "camera",
+      "Windows"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "bailutingyu/Focuso": {
+    "url": "https://github.com/bailutingyu/Focuso",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "camera",
+      "macOS",
+      "mobile"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "AlanRoybal/openscreen-studio": {
+    "url": "https://github.com/AlanRoybal/openscreen-studio",
+    "topics": [
+      "zoom",
+      "cursor",
+      "narration",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "wingleeio/rokuga": {
+    "url": "https://github.com/wingleeio/rokuga",
+    "topics": [
+      "zoom",
+      "cursor"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "samuelabyan/screen-studio": {
+    "url": "https://github.com/samuelabyan/screen-studio",
+    "topics": [],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "yayashuxue/base-studio": {
+    "url": "https://github.com/yayashuxue/base-studio",
+    "topics": [
+      "macOS"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "zm57cdj9yb-beep/zoomcast": {
+    "url": "https://github.com/zm57cdj9yb-beep/zoomcast",
+    "topics": [
+      "zoom",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "iSeacat/iSeacat-ScreenRecorder": {
+    "url": "https://github.com/iSeacat/iSeacat-ScreenRecorder",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "BecerraHector/wayzoom": {
+    "url": "https://github.com/BecerraHector/wayzoom",
+    "topics": [
+      "zoom",
+      "linux"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Anant-Siwach/zcreen": {
+    "url": "https://github.com/Anant-Siwach/zcreen",
+    "topics": [
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "rezaulhreza/clickity": {
+    "url": "https://github.com/rezaulhreza/clickity",
+    "topics": [
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Tedysek01/lumirec": {
+    "url": "https://github.com/Tedysek01/lumirec",
+    "topics": [
+      "zoom",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "halitsever/avora-screen-recorder": {
+    "url": "https://github.com/halitsever/avora-screen-recorder",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "wadjakorn/capture-studio": {
+    "url": "https://github.com/wadjakorn/capture-studio",
+    "topics": [
+      "camera",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "shivaybajpai/premium-recording": {
+    "url": "https://github.com/shivaybajpai/premium-recording",
+    "topics": [
+      "cursor",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "editin-labs/editin-record": {
+    "url": "https://github.com/editin-labs/editin-record",
+    "topics": [
+      "agent or CLI",
+      "web automation",
+      "zoom"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "ifer47/markeron": {
+    "url": "https://github.com/ifer47/markeron",
+    "topics": [
+      "agent or CLI",
+      "cursor",
+      "macOS",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Alexwtlf/agentic-product-demo": {
+    "url": "https://github.com/Alexwtlf/agentic-product-demo",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "gnawbit/tabretake": {
+    "url": "https://github.com/gnawbit/tabretake",
+    "topics": [
+      "agent or CLI",
+      "web automation",
+      "cursor"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "ScreenBeaver/ScreenBeaver": {
+    "url": "https://github.com/ScreenBeaver/ScreenBeaver",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "captions",
+      "Windows",
+      "mobile"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "backnotprop/CamBubble": {
+    "url": "https://github.com/backnotprop/CamBubble",
+    "topics": [
+      "camera",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "oil-oil/oil-studio-skill": {
+    "url": "https://github.com/oil-oil/oil-studio-skill",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "captions",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "selimacerbas/KeyCaster.spoon": {
+    "url": "https://github.com/selimacerbas/KeyCaster.spoon",
+    "topics": [
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Nweremizu/quiro": {
+    "url": "https://github.com/Nweremizu/quiro",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "nikhilbhansali/mac-mouse-highlighter": {
+    "url": "https://github.com/nikhilbhansali/mac-mouse-highlighter",
+    "topics": [
+      "agent or CLI",
+      "cursor",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "MustaphaSteph/vorec-plugins": {
+    "url": "https://github.com/MustaphaSteph/vorec-plugins",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "narration"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "ahmedawan-oracle/fde_demo_builder": {
+    "url": "https://github.com/ahmedawan-oracle/fde_demo_builder",
+    "topics": [
+      "agent or CLI",
+      "narration"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Panoptik-Studio/Panoptik": {
+    "url": "https://github.com/Panoptik-Studio/Panoptik",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "AGPL-3.0",
+    "archived": false
+  },
+  "nihitgupta2/devstudio": {
+    "url": "https://github.com/nihitgupta2/devstudio",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "varaprasadreddy9676/smart-screen": {
+    "url": "https://github.com/varaprasadreddy9676/smart-screen",
+    "topics": [],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "greentfrapp/testreel": {
+    "url": "https://github.com/greentfrapp/testreel",
+    "topics": [
+      "agent or CLI",
+      "web automation"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Avijit07x/cursorcam": {
+    "url": "https://github.com/Avijit07x/cursorcam",
+    "topics": [
+      "agent or CLI",
+      "web automation",
+      "zoom",
+      "cursor"
+    ],
+    "githubLicenseDetection": "Apache-2.0",
+    "archived": false
+  },
+  "mishanaer/showtime": {
+    "url": "https://github.com/mishanaer/showtime",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "tandryukha/aidemo": {
+    "url": "https://github.com/tandryukha/aidemo",
+    "topics": [
+      "agent or CLI",
+      "narration",
+      "captions"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "ultrademo-hq/ultrademo": {
+    "url": "https://github.com/ultrademo-hq/ultrademo",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "Apache-2.0",
+    "archived": false
+  },
+  "precious112/demo-director": {
+    "url": "https://github.com/precious112/demo-director",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "MobAI-App/mobile-recorder-skill": {
+    "url": "https://github.com/MobAI-App/mobile-recorder-skill",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "captions",
+      "mobile"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "muayadjamal/flow-video-recorder": {
+    "url": "https://github.com/muayadjamal/flow-video-recorder",
+    "topics": [
+      "agent or CLI",
+      "web automation",
+      "narration",
+      "captions",
+      "mobile"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "AlexAnsart/demo-studio": {
+    "url": "https://github.com/AlexAnsart/demo-studio",
+    "topics": [
+      "agent or CLI",
+      "web automation",
+      "zoom",
+      "narration",
+      "captions"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "alphacrack/readme2demo": {
+    "url": "https://github.com/alphacrack/readme2demo",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Anshgrover23/product-demo-playbook": {
+    "url": "https://github.com/Anshgrover23/product-demo-playbook",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "halleylabs/voila": {
+    "url": "https://github.com/halleylabs/voila",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "reelson/reelson": {
+    "url": "https://github.com/reelson/reelson",
+    "topics": [
+      "agent or CLI",
+      "web automation"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "praveen-palanisamy/autodemo": {
+    "url": "https://github.com/praveen-palanisamy/autodemo",
+    "topics": [
+      "agent or CLI",
+      "web automation"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "jh941213/web-demo-skills": {
+    "url": "https://github.com/jh941213/web-demo-skills",
+    "topics": [
+      "agent or CLI",
+      "web automation",
+      "captions"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "hub-ki/video-generation": {
+    "url": "https://github.com/hub-ki/video-generation",
+    "topics": [
+      "agent or CLI",
+      "narration"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "JosinJojy/website-to-video": {
+    "url": "https://github.com/JosinJojy/website-to-video",
+    "topics": [
+      "agent or CLI",
+      "zoom"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "jonmagic/dailies": {
+    "url": "https://github.com/jonmagic/dailies",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "ISC",
+    "archived": false
+  },
+  "debpalash/remotions-video": {
+    "url": "https://github.com/debpalash/remotions-video",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "somewherelostt/demo-video-playbook": {
+    "url": "https://github.com/somewherelostt/demo-video-playbook",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "michael-andreuzza/vhs-demo-videos": {
+    "url": "https://github.com/michael-andreuzza/vhs-demo-videos",
+    "topics": [
+      "agent or CLI",
+      "terminal"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Danilqa/pr-reel": {
+    "url": "https://github.com/Danilqa/pr-reel",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "SilentKnight87/repo-to-shorts-agent": {
+    "url": "https://github.com/SilentKnight87/repo-to-shorts-agent",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "tamnguyenvan/screenarc": {
+    "url": "https://github.com/tamnguyenvan/screenarc",
+    "topics": [
+      "zoom"
+    ],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "OMARVII/Shotnix": {
+    "url": "https://github.com/OMARVII/Shotnix",
+    "topics": [
+      "zoom",
+      "cursor",
+      "captions"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "YildizDikme/zeyvola-screen-recorder": {
+    "url": "https://github.com/YildizDikme/zeyvola-screen-recorder",
+    "topics": [
+      "zoom",
+      "camera",
+      "macOS",
+      "Windows"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "MarshallNickolauson/ScreenCraft": {
+    "url": "https://github.com/MarshallNickolauson/ScreenCraft",
+    "topics": [
+      "zoom",
+      "cursor",
+      "camera",
+      "captions"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "tahadx/reel": {
+    "url": "https://github.com/tahadx/reel",
+    "topics": [
+      "zoom",
+      "camera",
+      "linux"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "huipengli0708-dot/AGRec": {
+    "url": "https://github.com/huipengli0708-dot/AGRec",
+    "topics": [
+      "zoom",
+      "cursor",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "martian0x80/framepipe": {
+    "url": "https://github.com/martian0x80/framepipe",
+    "topics": [
+      "zoom",
+      "cursor",
+      "linux"
+    ],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "pavanjoshi914/Reframe": {
+    "url": "https://github.com/pavanjoshi914/Reframe",
+    "topics": [
+      "zoom",
+      "camera"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "maitrungduc1410/NativeScreen": {
+    "url": "https://github.com/maitrungduc1410/NativeScreen",
+    "topics": [
+      "zoom",
+      "cursor",
+      "captions",
+      "macOS",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Razee4315/Vuoom": {
+    "url": "https://github.com/Razee4315/Vuoom",
+    "topics": [
+      "zoom",
+      "Windows"
+    ],
+    "githubLicenseDetection": "Apache-2.0",
+    "archived": false
+  },
+  "omacom/omareel": {
+    "url": "https://github.com/omacom/omareel",
+    "topics": [
+      "zoom",
+      "cursor",
+      "camera",
+      "linux"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "BkashJEE/ScreenPolish": {
+    "url": "https://github.com/BkashJEE/ScreenPolish",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "linux",
+      "macOS",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "screenforgeai/screenforge": {
+    "url": "https://github.com/screenforgeai/screenforge",
+    "topics": [
+      "zoom",
+      "cursor"
+    ],
+    "githubLicenseDetection": "AGPL-3.0",
+    "archived": true
+  },
+  "endlessblink/rough-cut": {
+    "url": "https://github.com/endlessblink/rough-cut",
+    "topics": [
+      "zoom",
+      "linux"
+    ],
+    "githubLicenseDetection": "AGPL-3.0",
+    "archived": false
+  },
+  "UmarAlMukhtar/FocusFlow": {
+    "url": "https://github.com/UmarAlMukhtar/FocusFlow",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "matlegault/lumae-releases": {
+    "url": "https://github.com/matlegault/lumae-releases",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "camera",
+      "captions",
+      "macOS"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "sabbour/followcursor": {
+    "url": "https://github.com/sabbour/followcursor",
+    "topics": [
+      "zoom",
+      "cursor",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "the-wiii-lab/NekoCut": {
+    "url": "https://github.com/the-wiii-lab/NekoCut",
+    "topics": [
+      "zoom",
+      "cursor",
+      "camera"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "Glyph-Software/OpenScreenStudio": {
+    "url": "https://github.com/Glyph-Software/OpenScreenStudio",
+    "topics": [
+      "zoom",
+      "macOS"
+    ],
+    "githubLicenseDetection": "AGPL-3.0",
+    "archived": false
+  },
+  "ryanshahine/glideshot": {
+    "url": "https://github.com/ryanshahine/glideshot",
+    "topics": [
+      "zoom",
+      "cursor",
+      "camera",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "SocialAcolyte/monet-shot": {
+    "url": "https://github.com/SocialAcolyte/monet-shot",
+    "topics": [
+      "zoom",
+      "camera",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "shehandco/kepler-mark-2.-Screen-Recorder": {
+    "url": "https://github.com/shehandco/kepler-mark-2.-Screen-Recorder",
+    "topics": [
+      "zoom",
+      "Windows"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "fltman/bjarbys-screen-recorder": {
+    "url": "https://github.com/fltman/bjarbys-screen-recorder",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "cursor",
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "freeatom/iloveframes": {
+    "url": "https://github.com/freeatom/iloveframes",
+    "topics": [
+      "zoom"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "nicoloboschi/ciak": {
+    "url": "https://github.com/nicoloboschi/ciak",
+    "topics": [
+      "agent or CLI",
+      "zoom",
+      "narration",
+      "captions"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "JanithaIllankoon/ghost-in-the-script": {
+    "url": "https://github.com/JanithaIllankoon/ghost-in-the-script",
+    "topics": [
+      "zoom",
+      "narration",
+      "Windows",
+      "mobile"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Itz-Agasta/breez": {
+    "url": "https://github.com/Itz-Agasta/breez",
+    "topics": [
+      "zoom"
+    ],
+    "githubLicenseDetection": null,
+    "archived": false
+  },
+  "wulkano/Kap": {
+    "url": "https://github.com/wulkano/Kap",
+    "topics": [],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "alyssaxuu/screenity": {
+    "url": "https://github.com/alyssaxuu/screenity",
+    "topics": [],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "xushengfeng/eSearch": {
+    "url": "https://github.com/xushengfeng/eSearch",
+    "topics": [
+      "linux",
+      "macOS",
+      "Windows"
+    ],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "jsattler/BetterCapture": {
+    "url": "https://github.com/jsattler/BetterCapture",
+    "topics": [
+      "macOS"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "clipy-recorder/clipy": {
+    "url": "https://github.com/clipy-recorder/clipy",
+    "topics": [
+      "agent or CLI",
+      "sharing"
+    ],
+    "githubLicenseDetection": "Apache-2.0",
+    "archived": false
+  },
+  "afollestad/mnml": {
+    "url": "https://github.com/afollestad/mnml",
+    "topics": [
+      "mobile"
+    ],
+    "githubLicenseDetection": "Apache-2.0",
+    "archived": true
+  },
+  "akon47/ScreenRecorder": {
+    "url": "https://github.com/akon47/ScreenRecorder",
+    "topics": [],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "daltonmenezes/electron-screen-recorder": {
+    "url": "https://github.com/daltonmenezes/electron-screen-recorder",
+    "topics": [
+      "linux",
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": true
+  },
+  "heysagnik/screenREC": {
+    "url": "https://github.com/heysagnik/screenREC",
+    "topics": [],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "ModuleArt/quick-screen-recorder": {
+    "url": "https://github.com/ModuleArt/quick-screen-recorder",
+    "topics": [
+      "Windows"
+    ],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "ankurmans/vertov-screen-recorder": {
+    "url": "https://github.com/ankurmans/vertov-screen-recorder",
+    "topics": [],
+    "githubLicenseDetection": "AGPL-3.0",
+    "archived": false
+  },
+  "tamnguyenvan/screenvivid": {
+    "url": "https://github.com/tamnguyenvan/screenvivid",
+    "topics": [],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "hms-douglas/kapture": {
+    "url": "https://github.com/hms-douglas/kapture",
+    "topics": [
+      "mobile",
+      "sharing"
+    ],
+    "githubLicenseDetection": "Apache-2.0",
+    "archived": false
+  },
+  "Recordscript/recordscript": {
+    "url": "https://github.com/Recordscript/recordscript",
+    "topics": [
+      "captions"
+    ],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "onlyet/NanaRecorder": {
+    "url": "https://github.com/onlyet/NanaRecorder",
+    "topics": [],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "Zhoros/Web-ScreenRec": {
+    "url": "https://github.com/Zhoros/Web-ScreenRec",
+    "topics": [],
+    "githubLicenseDetection": "AGPL-3.0",
+    "archived": false
+  },
+  "sardorml/captureflow": {
+    "url": "https://github.com/sardorml/captureflow",
+    "topics": [
+      "agent or CLI"
+    ],
+    "githubLicenseDetection": "NOASSERTION",
+    "archived": false
+  },
+  "Amine-Smahi/JetScreenRecorder": {
+    "url": "https://github.com/Amine-Smahi/JetScreenRecorder",
+    "topics": [
+      "Windows"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  },
+  "sassman/t-rec-rs": {
+    "url": "https://github.com/sassman/t-rec-rs",
+    "topics": [
+      "terminal"
+    ],
+    "githubLicenseDetection": "GPL-3.0",
+    "archived": false
+  },
+  "cortezcristian/terminal-recorder": {
+    "url": "https://github.com/cortezcristian/terminal-recorder",
+    "topics": [
+      "terminal"
+    ],
+    "githubLicenseDetection": "MIT",
+    "archived": false
+  }
+}

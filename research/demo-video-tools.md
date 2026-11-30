@@ -220,3 +220,7 @@ Give each eligible tool one brief: “Invite a teammate as a viewer and show whe
 | Presenter grounding | Ask where to find a pending invite. Record which scene the presenter shows, whether it pauses on the evidence and how it handles a question the prepared material cannot answer. |
 
 This is a proposed benchmark. The sources above establish product overlap and commercial packaging. Comparative scores require running the products.
+
+## Follow-up research
+
+The [A–Z index](index.md) spans the commercial survey and the subsequent free-tool, storefront and license research. The [reproducible fixture](fixture/README.md) adds hands-on capture, revision and import results. The [fly-in studies](fly-in-studies.md) add measurements from Kite, Mockupflo, Screenify Studio and Dina.
