@@ -1,0 +1,20 @@
+tests/test_safe_area.py
+  s_d08b9b202b93ac::t_eb3e29c7876f6b 467-508
+  s_d08b9b202b93ac::t_5b81f009020df1 593-623
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "66c00a945681227e17fa39ad0477161a37293936",
+  "prompts": {},
+  "sessions": {
+    "s_d08b9b202b93ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-06b01db6-5ca5-42ae-a028-850e826adac6",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
