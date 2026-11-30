@@ -1,0 +1,34 @@
+tests/test_safe_area.py
+  s_e22392deba8098::t_cbac7f48137e6c 1-586
+tests/test_artboard.py
+  s_e4f3cdb3107edb::t_96c07595981927 376-423
+  s_e4f3cdb3107edb::t_deafa9a052bd21 798-803
+docs/artboard.md
+  s_e4f3cdb3107edb::t_8cdd0a8ae4b69b 1-94
+docs/social.md
+  s_e22392deba8098::t_d198d0b3d81a30 52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "0684a41e9e3b242a447b7cbfc9fd74777acf5f17",
+  "prompts": {},
+  "sessions": {
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_e4f3cdb3107edb": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-86956021-afa5-40c2-b297-24dae8464f68",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
