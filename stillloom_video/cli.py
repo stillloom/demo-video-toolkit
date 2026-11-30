@@ -10,6 +10,7 @@ from pathlib import Path
 import cv2
 
 from .media import probe, render
+from .storyboard import storyboard
 from .project import load_project, validate_duration
 
 
@@ -21,6 +22,10 @@ def parser():
     commands = cli.add_subparsers(dest="command", required=True)
     info = commands.add_parser("probe", help="Read source dimensions, duration and audio availability")
     info.add_argument("source", type=Path)
+    board = commands.add_parser("storyboard", help="Inspect an entire recording as timestamped thumbnails")
+    board.add_argument("source", type=Path)
+    board.add_argument("-o", "--output", type=Path, required=True)
+    board.add_argument("--samples", type=int, default=9, help="Number of thumbnails, 1–36 (default 9)")
     init = commands.add_parser("init", help="Create a starter project with a window entrance")
     init.add_argument("source", type=Path)
     init.add_argument("-o", "--output", type=Path, required=True, metavar="PROJECT.json")
@@ -40,6 +45,8 @@ def parser():
 
 
 def run(args):
+    if args.command == "storyboard":
+        return storyboard(args.source, args.output, args.samples)
     if args.command in ("init", "probe"):
         source = args.source.resolve(strict=True)
         info = probe(str(source))

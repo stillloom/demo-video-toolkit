@@ -26,12 +26,13 @@ uvx --from git+https://github.com/stillloom/demo-video-toolkit.git stillloom-vid
 The example footage contains three states captured from the [settings fixture](research/fixture/settings.html). The button changes on the right and a confirmation appears on the left. The timeline directs attention to each in turn. To use your own footage:
 
 ```sh
+stillloom-video storyboard recording.mp4 --samples 9 -o overview.png
 stillloom-video probe recording.mp4
 stillloom-video init recording.mp4 -o edit.json
 stillloom-video frame edit.json --source --at 0 -o source.png
 ```
 
-Use the source PNG to locate controls and results. For a box at pixel (100, 200) with size 300 × 80 in a 1000 × 800 source, enter `[0.1, 0.25, 0.3, 0.1]`. Edit the generated file, run `check`, and use `frame` to inspect the entrance, click and result before rendering. Commands return JSON. Runtime and validation failures write a JSON error to stderr and exit nonzero. Projects resolve the source path relative to the JSON file. MP4 output uses H.264 video and includes the first audio stream as AAC when present.
+Start with the storyboard to find candidate moments, then inspect a full-resolution source PNG. The storyboard command accepts a source recording or an exported movie. Its JSON reports timestamps and thumbnail rectangles in sheet pixels. Within each thumbnail, divide local x and y by its width and height to get normalized target coordinates. Uniform sampling can miss short interactions. For a box at pixel (100, 200) with size 300 × 80 in a 1000 × 800 source, enter `[0.1, 0.25, 0.3, 0.1]`. Edit the generated file, run `check`, and use `frame` to inspect the entrance, click and result before rendering. Commands return JSON. Runtime and validation failures write a JSON error to stderr and exit nonzero. Projects resolve the source path relative to the JSON file. MP4 output uses H.264 video and includes the first audio stream as AAC when present.
 
 ## Direct a shot
 

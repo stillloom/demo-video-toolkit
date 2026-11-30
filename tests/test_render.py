@@ -62,6 +62,20 @@ class RenderTest(unittest.TestCase):
         preview = cv2.imread(str(self.root / "preview.png"))
         self.assertLess(np.abs(frame.astype(float) - preview).mean(), 5)
 
+    def test_storyboard_maps_samples_to_source_frames(self):
+        result = self.cli("storyboard", "recording.mp4", "--samples", "3", "-o", "board.png")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        samples = json.loads(result.stdout)["samples"]
+        self.assertEqual([s["time"] for s in samples], [0, 14/30, 29/30])
+        board = cv2.imread(str(self.root / "board.png"))
+        for sample in samples:
+            result = self.cli("frame", "edit.json", "--source", "--at", str(sample["time"]), "-o", "reference.png")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            x, y, w, h = sample["rect"]
+            thumbnail = board[y:y+h, x:x+w]
+            reference = cv2.imread(str(self.root / "reference.png"))
+            self.assertLess(np.abs(reference.astype(float) - thumbnail).mean(), 2)
+
     def test_source_preview_and_init(self):
         result = self.cli("init", "recording.mp4", "-o", "starter.json")
         self.assertEqual(result.returncode, 0, result.stderr)
