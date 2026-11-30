@@ -27,6 +27,15 @@ stillloom-video program study.py -o study.mp4
 
 Use `stillloom-video guide` to list installed authoring references. `stillloom-video guide programs` returns the frame-function contract. Starter templates are ordinary files that agents can edit and version.
 
+## Combine tools into your own workflow
+
+```sh
+stillloom-video operations
+stillloom-video recipe examples/social.recipe.json -o campaign
+```
+
+The recipe connects six steps. One score feeds two compositions, the vertical layout feeds three destinations, and a final step inspects the Shorts export. Replace an input, stop at any step, or register your own Python operation. [Recipe format and extension example](docs/recipes.md)
+
 ## Deliver a horizontal film, vertical Short and square cut
 
 ```sh

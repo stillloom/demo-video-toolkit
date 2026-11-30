@@ -48,6 +48,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from .blend import MODES as BLEND_MODES, blend_over
 from .motion import cubic_bezier
 from .media import (
     _display_dimensions,
@@ -132,6 +133,7 @@ _COMMON_LAYER_KEYS = frozenset(
         "scaleY",
         "rotation",
         "opacity",
+        "blend",
         "clip",
         "keyframes",
     }
@@ -1626,6 +1628,7 @@ def _composite_layer_onto(
     rotation_deg: float,
     opacity: float,
     clip_rect: tuple[float, float, float, float, float] | None,
+    blend: str,
 ) -> None:
     """Transform, clip, and source-over composite a premultiplied layer onto canvas_premul in place."""
     if opacity <= 0.0 or abs(sx) < 1e-6 or abs(sy) < 1e-6:
@@ -1741,8 +1744,7 @@ def _composite_layer_onto(
             patch = patch * clip_mask[:, :, None]
 
     dst_roi = canvas_premul[ry0:ry1, rx0:rx1]
-    inv_a = 1.0 - np.clip(patch[:, :, 3:4], 0.0, 1.0)
-    canvas_premul[ry0:ry1, rx0:rx1] = patch + dst_roi * inv_a
+    dst_roi[:] = blend_over(dst_roi, patch, blend)
 
 
 # ---------------------------------------------------------------------------
@@ -1943,6 +1945,7 @@ def _parse_and_build(
             "rotation": rotation,
             "opacity": opacity,
             "clip": clip_dict,
+            "blend": _require_choice(obj.get("blend", "normal"), f"{name}.blend", BLEND_MODES),
         }
 
         static_premul: np.ndarray | None = None
@@ -2454,6 +2457,7 @@ class CompositionRenderer:
                 rot,
                 opacity,
                 clip_rect,
+                layer.spec["blend"],
             )
 
         # Unpremultiply to straight RGBA uint8.

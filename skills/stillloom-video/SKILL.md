@@ -136,3 +136,5 @@ Copy or symlink `skills/stillloom-video` into your agent's skills directory:
 - Cross-agent standard path: `~/.agents/skills/stillloom-video/`
 
 For a multiformat brief, use `profiles` to find exact canvases. Use `reframe` for editable screen-demo shots, `adapt` for layered compositions (supply layer-ID overrides when the story changes position), and `deliver` for a batch from a finished master. Inspect a reveal or caption using `safe-area` before handing over the files. Read `guide social` for examples.
+
+For a reusable multi-step edit, discover callable parameters with `operations`, connect inputs and outputs in a recipe, then use `plan_recipe` and `run_recipe`. Reuse intermediate files when a change affects only later steps. The local CLI has the same workflow under `recipe`. See `guide recipes`.

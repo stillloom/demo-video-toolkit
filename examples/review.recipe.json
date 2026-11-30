@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "inputs": {"source": "settings-demo.mp4"},
+  "steps": [
+    {"id": "cut", "op": "cut", "args": {"source": {"ref": "source"}, "start": 0}, "out": "master.mp4"},
+    {"id": "short", "op": "export", "args": {"source": {"ref": "cut"}, "profile": "youtube-shorts"}, "out": "short.mp4"},
+    {"id": "guide", "op": "safe-area", "args": {"source": {"ref": "short"}}, "out": "guide.png"}
+  ]
+}

@@ -272,6 +272,14 @@ def create_server() -> Any:
     from .narration import narrate
     from .player import bundle
     from .doctor import doctor
+    from .recipe import operations, plan_recipe
+    server.add_tool(operations)
+    server.add_tool(plan_recipe)
+    @server.tool(description="Run a local trusted edit recipe. Recipes can execute explicitly referenced Python programs and HTML.")
+    def run_recipe(recipe: Path, output: Path, bindings: dict[str, str] | None = None,
+                   until: str | None = None) -> dict:
+        from .recipe import run_recipe as execute
+        return execute(recipe, output, bindings, until=until)
     from .profiles import profiles
     from .delivery import deliver
     @server.tool(description="Adapt an editable layered composition to a delivery profile with optional layer-specific overrides.")

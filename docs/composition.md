@@ -113,6 +113,8 @@ Every layer sits on the composition clock in canvas pixel coordinates (origin `(
 | `clip` | `null` | Optional canvas-space clipping rectangle `[x, y, width, height]` or `{"x": x, "y": y, "width": w, "height": h, "radius": r}` (`width >= 0`, `height >= 0`, `radius >= 0`). Fractional or rounded clip edges are anti-aliased. |
 | `keyframes` | `[]` | Optional ordered list of keyframe objects. |
 
+Layers accept `blend` with `normal` (default), `multiply`, `screen`, `overlay`, `darken`, `lighten`, `difference`, `exclusion` or `add`. The mode affects the overlapping colors after transforms, opacity and clipping. Source-over alpha applies in every mode, including on a transparent canvas.
+
 ## Keyframes and Easing
 
 Keyframes use composition-clock timestamps `at` within `[start, end]` in strictly increasing order. Each keyframe must animate at least one property (`x`, `y`, `scale`, `scaleX`, `scaleY`, `rotation`, `opacity`, `clip`, and `sourceTime` on `"video"` layers).

@@ -24,7 +24,8 @@ def guide(topic: str | None = None) -> dict:
 
 def new_scene(template: str, output: Path) -> dict:
     choices = {"python": "wave_study.py", "html": "orbit.html",
-               "composition": "composition.json", "soundtrack": "score.soundtrack.json", "graph": "title-plate.graph.json"}
+               "composition": "composition.json", "soundtrack": "score.soundtrack.json", "graph": "title-plate.graph.json",
+               "recipe": "review.recipe.json"}
     if template not in choices:
         raise ValueError(f"template must be one of {', '.join(choices)}")
     data = (_directory("examples") / choices[template]).read_bytes()
@@ -53,7 +54,7 @@ def save_document(path: Path, document: dict, kind: str) -> dict:
 
     if path.suffix.lower() != ".json":
         raise ValueError("document path must end in .json")
-    if kind not in ("shot", "sequence", "scenario", "composition", "graph", "soundtrack"):
+    if kind not in ("shot", "sequence", "scenario", "composition", "graph", "soundtrack", "recipe"):
         raise ValueError("unknown document kind")
     if not isinstance(document, dict):
         raise ValueError("document must be a JSON object")
@@ -73,6 +74,9 @@ def save_document(path: Path, document: dict, kind: str) -> dict:
             load_composition(staged)
         elif kind == "graph" and not document.get("filter"):
             raise ValueError("graph requires a filter program")
+        elif kind == "recipe":
+            from .recipe import plan_recipe
+            plan_recipe(staged)
         elif kind == "soundtrack":
             from .mixer import load_mix
             load_mix(staged)

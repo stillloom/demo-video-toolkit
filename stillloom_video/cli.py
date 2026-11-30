@@ -154,10 +154,17 @@ def parser():
             audio_command.add_argument("--threshold", type=float, default=-38)
             audio_command.add_argument("--gap", type=float, default=.8)
             audio_command.add_argument("--padding", type=float, default=.16)
+    commands.add_parser("operations", help="Discover composable recipe operations and their parameters")
+    recipe = commands.add_parser("recipe", help="Plan or run a reusable editing workflow")
+    recipe.add_argument("recipe", type=Path)
+    recipe.add_argument("--plan", action="store_true")
+    recipe.add_argument("--until", help="Render through a named step for inspection")
+    recipe.add_argument("--bind", action="append", default=[], metavar="INPUT=PATH")
+    recipe.add_argument("-o", "--output", type=Path)
     reference = commands.add_parser("guide", help="List installed authoring guides or read one as Markdown")
     reference.add_argument("topic", nargs="?")
     new = commands.add_parser("new", help="Write an editable, standalone starter scene")
-    new.add_argument("template", choices=("python", "html", "composition", "soundtrack", "graph"))
+    new.add_argument("template", choices=("python", "html", "composition", "soundtrack", "graph", "recipe"))
     new.add_argument("-o", "--output", type=Path, required=True)
     for name, help_text in (("program", "Render frames from a local Python authoring program"),
                             ("compose", "Render a layered JSON composition from an empty canvas")):
@@ -192,6 +199,22 @@ def parser():
 
 
 def run(args):
+    if args.command == "operations":
+        from .recipe import operations
+        return operations()
+    if args.command == "recipe":
+        from .recipe import plan_recipe, run_recipe
+        bindings = {}
+        for item in args.bind:
+            name, separator, path = item.partition("=")
+            if not name or not separator or not path or name in bindings:
+                raise ValueError("each --bind needs one distinct INPUT=PATH")
+            bindings[name] = path
+        if args.plan:
+            return plan_recipe(args.recipe, bindings)
+        if args.output is None:
+            raise ValueError("recipe needs an output directory or --plan")
+        return run_recipe(args.recipe, args.output, bindings, until=args.until)
     if args.command == "adapt":
         from .artboard import adapt
         return adapt(args.composition, args.output, args.profile, args.width, args.height, args.overrides)

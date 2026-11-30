@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "inputs": {
+    "scene": "signal.json",
+    "portrait_layout": "signal-vertical.overrides.json",
+    "music": "score.soundtrack.json"
+  },
+  "steps": [
+    {"id": "score", "op": "mix", "args": {"project": {"ref": "music"}}, "out": "audio/score.wav"},
+    {"id": "wide", "op": "compose", "args": {"path": {"ref": "scene"}, "audio": {"ref": "score"}}, "out": "wide.mp4"},
+    {"id": "vertical_scene", "op": "adapt", "args": {"composition": {"ref": "scene"}, "profile": "youtube-shorts", "overrides": {"ref": "portrait_layout"}}, "out": "vertical.json"},
+    {"id": "vertical", "op": "compose", "args": {"path": {"ref": "vertical_scene"}, "audio": {"ref": "score"}}, "out": "vertical.mp4"},
+    {"id": "social", "op": "deliver", "args": {"source": {"ref": "wide"}, "sources": {"tiktok": {"ref": "vertical"}, "instagram-reels": {"ref": "vertical"}, "youtube-shorts": {"ref": "vertical"}}}, "out": "social"},
+    {"id": "inspection", "op": "safe-area", "args": {"source": {"ref": "social", "file": "youtube-shorts.mp4"}, "at": 1.3}, "out": "layout-check.png"}
+  ]
+}
