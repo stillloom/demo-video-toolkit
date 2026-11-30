@@ -1542,7 +1542,10 @@ class _CompiledLayer:
             clip_span = self.video_trim_end - self.video_trim_start
             elapsed = local_t * self.video_speed
             if self.video_loop and clip_span > 0.0:
-                src_t = self.video_trim_start + (elapsed % clip_span)
+                mod = elapsed % clip_span
+                if clip_span - mod <= _EPS:
+                    mod = 0.0
+                src_t = self.video_trim_start + mod
             else:
                 src_t = self.video_trim_start + elapsed
 

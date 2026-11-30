@@ -347,13 +347,13 @@
       "anchor": "top-left",
       "x": 800,
       "y": 424,
-      "width": 318,
+      "width": 352,
       "height": 18,
       "fill": "#38bdf8ff",
       "radius": 9,
       "keyframes": [
         { "at": 1.2, "clip": [800, 424, 0, 18], "easing": "smooth" },
-        { "at": 2.4, "clip": [800, 424, 318, 18] }
+        { "at": 2.4, "clip": [800, 424, 352, 18] }
       ]
     },
     {
@@ -379,13 +379,13 @@
       "anchor": "top-left",
       "x": 800,
       "y": 458,
-      "width": 264,
+      "width": 352,
       "height": 18,
       "fill": "#f59e0bff",
       "radius": 9,
       "keyframes": [
         { "at": 1.4, "clip": [800, 458, 0, 18], "easing": "linear" },
-        { "at": 2.8, "clip": [800, 458, 264, 18] }
+        { "at": 2.8, "clip": [800, 458, 352, 18] }
       ]
     },
     {
@@ -416,7 +416,7 @@
       "fill": "#34d399ff",
       "radius": 9,
       "keyframes": [
-        { "at": 1.6, "clip": { "x": 800, "y": 492, "width": 118, "height": 18, "radius": 9 }, "easing": "hold" },
+        { "at": 1.6, "clip": { "x": 800, "y": 492, "width": 0, "height": 18, "radius": 9 }, "easing": "hold" },
         { "at": 2.8, "clip": { "x": 800, "y": 492, "width": 236, "height": 18, "radius": 9 }, "easing": "hold" },
         { "at": 4.0, "clip": { "x": 800, "y": 492, "width": 352, "height": 18, "radius": 9 } }
       ]
