@@ -1,0 +1,32 @@
+examples/composition.json
+  s_d08b9b202b93ac::t_09405a571be015 350,356,382,388,419
+stillloom_video/composition.py
+  s_64fbad02629d06::t_76a446cad88285 1545-1548
+tests/test_composition.py
+  s_64fbad02629d06::t_7f0f39e22f9b95 1-644,744-997
+  s_64fbad02629d06::t_b0a74fa3ee04b7 645-743
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "07384f317caa736ac71a3d7423e5a3998a9a1380",
+  "prompts": {},
+  "sessions": {
+    "s_64fbad02629d06": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-7d58d1a7-d290-4d9b-88dc-189f815cdb27",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_d08b9b202b93ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-06b01db6-5ca5-42ae-a028-850e826adac6",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
