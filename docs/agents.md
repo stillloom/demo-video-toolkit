@@ -6,6 +6,8 @@ Claude Code, OpenCode and other coding agents can edit video through these local
 2. **Portable Agent Skill (`skills/stillloom-video/SKILL.md`)** — editing, compositing and delivery instructions usable across Claude Code, Codex, Cursor, and other Agent Skills clients.
 3. **JSON-native CLI (`stillloom-video`)** — every command emits structured JSON on stdout and JSON errors on stderr.
 
+For a first render, run `stillloom-video start` to list runnable workflows. For example, `stillloom-video start effect -o my-edit` copies the footage, editable Python effect, soundtrack and recipe. Execute the returned `cli` argument list or the `mcp` tool call. To use your own recording, append `--bind footage=/path/to/recording.mp4` to the effect command or set `bindings.footage` in the MCP arguments.
+
 ## Install
 
 Install Python 3.10+, `ffmpeg` (with `libx264`), and `ffprobe` on `PATH`.

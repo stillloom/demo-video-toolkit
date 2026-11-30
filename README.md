@@ -6,6 +6,8 @@ An end-to-end open-source video editing toolkit for AI agents. Start with footag
 
 [![Four frames from the reel showing animated type, procedural waves, orbital telemetry and a recorded confirmation](examples/reel-preview.jpg)](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4)
 
+For a first render, run `stillloom-video start` to list runnable workflows. For example, `stillloom-video start effect -o my-edit` copies the footage, editable Python effect, soundtrack and recipe. Execute the returned `cli` argument list or the `mcp` tool call. To use your own recording, append `--bind footage=/path/to/recording.mp4` to the effect command or set `bindings.footage` in the MCP arguments.
+
 ## Choose how to author
 
 | Starting point | What the agent controls |

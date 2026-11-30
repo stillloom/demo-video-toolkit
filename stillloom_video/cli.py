@@ -160,6 +160,9 @@ def parser():
             audio_command.add_argument("--threshold", type=float, default=-38)
             audio_command.add_argument("--gap", type=float, default=.8)
             audio_command.add_argument("--padding", type=float, default=.16)
+    starter = commands.add_parser("start", help="List workflows or copy a runnable editing workspace")
+    starter.add_argument("starter", nargs="?")
+    starter.add_argument("-o", "--output", type=Path)
     commands.add_parser("operations", help="Discover composable recipe operations and their parameters")
     recipe = commands.add_parser("recipe", help="Plan or run a reusable editing workflow")
     recipe.add_argument("recipe", type=Path)
@@ -207,6 +210,9 @@ def parser():
 
 
 def run(args):
+    if args.command == "start":
+        from .starters import start
+        return start(args.starter, args.output)
     if args.command == "operations":
         from .recipe import operations
         return operations()

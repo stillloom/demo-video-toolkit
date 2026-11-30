@@ -1,6 +1,6 @@
 {
   "name": "stillloom-video",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Create, cut, compose, score, inspect and export videos using local agent tools.",
   "license": "MIT",
   "repository": "https://github.com/stillloom/demo-video-toolkit",

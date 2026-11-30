@@ -120,6 +120,18 @@ class McpStdioIntegrationTest(unittest.TestCase):
                 self.assertIn("sequence", tool_map["assemble"].inputSchema["properties"])
                 self.assertIn("output", tool_map["assemble"].inputSchema["properties"])
 
+                catalog = await session.call_tool("start", {})
+                self.assertIn("effect", json.loads(self._first_text(catalog))["workflows"])
+                workspace = str(self.root / "first edit")
+                starter = await session.call_tool("start", {"starter": "effect", "output": workspace})
+                next_call = json.loads(self._first_text(starter))["mcp"]
+                result = await session.call_tool(next_call["name"], next_call["arguments"])
+                self.assertFalse(result.isError, result)
+                self.assertTrue((Path(workspace) / "render" / "wipe.mp4").is_file())
+                collision = await session.call_tool("start", {"starter": "effect", "output": workspace})
+                self.assertTrue(collision.isError)
+                self.assertTrue((Path(workspace) / "render" / "wipe.mp4").is_file())
+
                 # 1. probe
                 probe_res = await session.call_tool("probe", {"source": str(self.source)})
                 self.assertFalse(probe_res.isError, probe_res)

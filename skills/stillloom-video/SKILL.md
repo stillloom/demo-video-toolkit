@@ -7,6 +7,8 @@ description: Create and edit videos locally for an agent. Use for original motio
 
 Start with the intended cut. Identify what the viewer should see or hear at the reveal, the available inputs and the required deliverables. Use the `guide` tool for installed examples and the `direction` guide for timing and composition.
 
+For a first render, run `stillloom-video start` to list runnable workflows. For example, `stillloom-video start effect -o my-edit` copies the footage, editable Python effect, soundtrack and recipe. Execute the returned `cli` argument list or the `mcp` tool call. To use your own recording, append `--bind footage=/path/to/recording.mp4` to the effect command or set `bindings.footage` in the MCP arguments.
+
 ## Build the edit
 
 | Task | Building blocks |

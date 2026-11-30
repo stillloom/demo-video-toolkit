@@ -18,6 +18,8 @@ jobs:
           python -m pip install --no-deps --force-reinstall "$RUNNER_TEMP"/dist/*.whl
           cd "$RUNNER_TEMP"
           stillloom-video guide direction
+          stillloom-video start effect -o editable
+          stillloom-video recipe editable/color-wipe.recipe.json -o rendered
           stillloom-video guide clips
           stillloom-video operations > operations.json
           stillloom-video new composition -o composition.json

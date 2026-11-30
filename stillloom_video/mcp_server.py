@@ -31,7 +31,7 @@ MCP_INSTALL_HINT = (
 )
 
 _SERVER_INSTRUCTIONS = (
-    "Local Stillloom Demo Video Toolkit server over stdio. "
+    "Local Stillloom video editor. Call start() to discover runnable workflows; call start with a starter and a new output directory to get editable inputs and the next tool call. Use operations to build a custom recipe. "
     "Inspect recordings with probe and storyboard, validate JSON timelines with check, "
     "visually verify frames with frame (including source=True for normalized coordinate picking), "
     "capture scripted browser scenarios with capture, render shots with render, "
@@ -275,6 +275,8 @@ def create_server() -> Any:
     from .player import bundle
     from .doctor import doctor
     from .recipe import operations, plan_recipe
+    from .starters import start
+    server.add_tool(start)
     server.add_tool(operations)
     server.add_tool(plan_recipe)
     @server.tool(description="Run a local trusted edit recipe. Recipes can execute explicitly referenced Python programs and HTML.")
