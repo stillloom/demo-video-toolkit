@@ -116,6 +116,9 @@ def parser():
     embed.add_argument("source", type=Path)
     embed.add_argument("captions", type=Path)
     embed.add_argument("--language", default="eng", help="Three-letter MP4 language code (default: eng)")
+    embed_ch = commands.add_parser("embed-chapters", help="Embed seekable MP4 chapter markers from a JSON chapter list")
+    embed_ch.add_argument("source", type=Path)
+    embed_ch.add_argument("chapters", type=Path)
     cue_cut = commands.add_parser("select-cues", help="Build an editable sequence from ordered SRT or WebVTT cue numbers")
     cue_cut.add_argument("source", type=Path)
     cue_cut.add_argument("captions", type=Path)
@@ -231,7 +234,7 @@ def parser():
     player.add_argument("--chapters", type=Path)
     player.add_argument("--captions", type=Path)
     player.add_argument("--language", default="en")
-    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, embed, cue_cut, sync, track, speech, player, launch):
+    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, embed, embed_ch, cue_cut, sync, track, speech, player, launch):
         sub.add_argument("-o", "--output", required=True, type=Path)
     return cli
 
@@ -368,6 +371,9 @@ def run(args):
     if args.command == "embed-captions":
         from .export import embed_captions
         return embed_captions(args.source, args.captions, args.output, args.language)
+    if args.command == "embed-chapters":
+        from .export import embed_chapters
+        return embed_chapters(args.source, args.chapters, args.output)
     if args.command == "select-cues":
         from .subtitles import select_cues
         return select_cues(args.source, args.captions, args.output, args.cues)

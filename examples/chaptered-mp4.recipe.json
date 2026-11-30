@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "inputs": {
+    "movie": "settings.mp4",
+    "captions": "weekly-captions.vtt",
+    "chapters": "chapters.json"
+  },
+  "steps": [
+    {"id": "captioned", "op": "embed-captions", "args": {"source": {"ref": "movie"}, "captions": {"ref": "captions"}, "language": "eng"}, "out": "weekly-captioned.mp4"},
+    {"id": "delivery", "op": "embed-chapters", "args": {"source": {"ref": "captioned"}, "chapters": {"ref": "chapters"}}, "out": "weekly-chaptered.mp4"}
+  ]
+}

@@ -94,3 +94,32 @@ write_captions(
 ```
 
 Cues are validated (`end > start`, non-negative finite times, non-empty text without `-->`), sorted by `(start, end)`, and written atomically.
+
+## Embed seekable chapters
+
+Give viewers chapter navigation in a downloadable MP4. Edit the titles and start
+times in [chapters.json](../examples/chapters.json). Each `at` is measured in
+seconds on the finished edit. Start the first chapter at zero. Later markers
+must fall before the end of the movie and have distinct, increasing times
+when rounded to milliseconds. The next marker ends the current chapter, and
+the last chapter runs to the end of the movie. The HTML player accepts the same list.
+
+The command replaces existing chapters and copies video, audio, and subtitle
+tracks without re-encoding. Other data tracks are omitted. Python callers can use
+`stillloom_video.export.embed_chapters(source, chapters, output)`. The MCP tool
+is `embed_chapters` with the same three path arguments.
+
+```sh
+stillloom-video embed-chapters examples/settings.mp4 examples/chapters.json -o out/settings-chapters.mp4
+ffprobe -v error -show_chapters -of json out/settings-chapters.mp4
+ffmpeg -v error -ss 4.2 -i out/settings-chapters.mp4 -frames:v 1 out/confirmation.png
+```
+
+In a player with MP4 chapter support, jump to “Check the confirmation” to see
+the enabled weekly summary. The FFmpeg command previews the picture at that
+chapter boundary. Rebuild the [example recipe](../examples/chaptered-mp4.recipe.json)
+to deliver the recording with both switchable captions and chapters:
+
+```sh
+stillloom-video recipe examples/chaptered-mp4.recipe.json -o out/weekly
+```

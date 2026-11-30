@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 import functools
+import json
 import math
 import os
 from pathlib import Path
@@ -26,7 +27,8 @@ from .media import (
     _validate_output_path,
 )
 from .profiles import resolve_size
-from .subtitles import _check_separate_output, format_srt, parse_subtitles
+from .project import _reject_duplicate_keys, _reject_nonfinite
+from .subtitles import _check_separate_output, _seconds_to_ms, format_srt, parse_subtitles
 
 SUPPORTED_FORMATS = (".mp4", ".webm", ".gif", ".webp", ".png")
 CAPTION_FORMATS = (".vtt", ".srt")
@@ -1230,6 +1232,148 @@ def embed_captions(
         "subtitle_codec": "mov_text",
         "language": language,
         "cues": len(cues),
+        "duration": media.duration,
+        "bytes": resolved_out.stat().st_size,
+    }
+
+
+def _load_chapters(chapters_path: Path, duration: float) -> list[tuple[int, int, str]]:
+    """Parse and validate an editable chapters JSON array against media duration."""
+    try:
+        raw_text = chapters_path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"chapters file must be valid UTF-8: {chapters_path}") from exc
+    try:
+        entries = json.loads(
+            raw_text,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_nonfinite,
+        )
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid chapters JSON: {exc.msg}") from exc
+
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("chapters must be a non-empty JSON array")
+
+    duration_ms = math.floor(duration * 1000.0 + 1e-9)
+    if not math.isfinite(duration) or duration_ms <= 0:
+        raise ValueError(f"source duration is too short for MP4 chapters ({duration:g}s)")
+
+    parsed: list[tuple[int, str]] = []
+    previous_at = -1.0
+    previous_start_ms = -1
+    for index, item in enumerate(entries):
+        if not isinstance(item, dict) or set(item) != {"at", "title"}:
+            raise ValueError(f"chapters[{index}] requires 'at' and 'title'")
+        raw_at, raw_title = item["at"], item["title"]
+        if isinstance(raw_at, bool) or not isinstance(raw_at, (int, float)):
+            raise ValueError(f"chapters[{index}].at must be a finite number of seconds")
+        try:
+            at_val = float(raw_at)
+        except OverflowError as exc:
+            raise ValueError(f"chapters[{index}].at exceeds finite numeric range") from exc
+        if not math.isfinite(at_val) or at_val < 0.0:
+            raise ValueError(f"chapters[{index}].at must be a finite number >= 0")
+        if index == 0 and at_val != 0.0:
+            raise ValueError("chapters[0].at must be 0 for MP4 chapters")
+        if at_val >= duration:
+            raise ValueError(
+                f"chapters[{index}].at ({at_val:g}s) must be less than source duration ({duration:g}s)"
+            )
+        if index > 0 and at_val <= previous_at:
+            raise ValueError(
+                f"chapters[{index}].at must be strictly greater than chapters[{index - 1}].at"
+            )
+        start_ms = _seconds_to_ms(at_val)
+        if index > 0 and start_ms <= previous_start_ms:
+            raise ValueError(
+                f"chapters[{index}].at must be at least 1ms after chapters[{index - 1}].at"
+            )
+        if start_ms >= duration_ms:
+            raise ValueError(
+                f"chapters[{index}].at ({at_val:g}s) is too close to source duration ({duration:g}s)"
+            )
+        if not isinstance(raw_title, str) or "\x00" in raw_title or not raw_title.strip():
+            raise ValueError(f"chapters[{index}].title must be a non-empty string")
+        parsed.append((start_ms, raw_title.strip()))
+        previous_at = at_val
+        previous_start_ms = start_ms
+
+    intervals: list[tuple[int, int, str]] = []
+    for index, (start_ms, title) in enumerate(parsed):
+        end_ms = parsed[index + 1][0] if index + 1 < len(parsed) else duration_ms
+        intervals.append((start_ms, end_ms, title))
+    return intervals
+
+
+def embed_chapters(
+    source: Path,
+    chapters: Path,
+    output: Path,
+) -> dict[str, Any]:
+    """Embed seekable MP4 chapter markers from an editable JSON chapter list.
+
+    Stream-copies all video, audio, and subtitle tracks from ``source``,
+    replaces any prior chapter metadata or chapter track, and writes
+    ``output`` atomically.
+    """
+    output_path = Path(output)
+    if output_path.suffix.lower() != ".mp4":
+        raise ValueError("embed-chapters output must end in .mp4")
+
+    media = _inspect(source)
+    chapters_input = Path(chapters)
+    if not chapters_input.exists():
+        raise FileNotFoundError(f"chapters file not found: {chapters}")
+    if not chapters_input.is_file():
+        raise ValueError(f"chapters path is not a file: {chapters}")
+    chapters_path = chapters_input.resolve(strict=True)
+    _check_separate_output(output_path, [(Path(media.path), "source"), (chapters_path, "chapters")])
+
+    intervals = _load_chapters(chapters_path, media.duration)
+
+    ffmeta_lines = [";FFMETADATA1"]
+    for start_ms, end_ms, _title in intervals:
+        ffmeta_lines.extend([
+            "[CHAPTER]",
+            "TIMEBASE=1/1000",
+            f"START={start_ms}",
+            f"END={end_ms}",
+        ])
+    ffmeta_text = "\n".join(ffmeta_lines) + "\n"
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(
+        dir=output_path.parent.resolve(),
+        prefix=".stillloom-export-",
+    ) as temp:
+        tmp_meta = Path(temp) / "chapters.ffmeta"
+        tmp_mp4 = Path(temp) / "output.mp4"
+        tmp_meta.write_text(ffmeta_text, encoding="utf-8")
+        cmd = [
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror",
+            "-i", media.path,
+            "-f", "ffmetadata", "-i", str(tmp_meta),
+            "-map", "0:v", "-map", "0:a?", "-map", "0:s?",
+            "-map_metadata", "0", "-map_chapters", "1",
+            "-c", "copy",
+        ]
+        for index, (_start_ms, _end_ms, title) in enumerate(intervals):
+            cmd.extend([f"-metadata:c:{index}", f"title={title}"])
+        cmd.extend(["-movflags", "+faststart", str(tmp_mp4)])
+        _run_ffmpeg(cmd, "ffmpeg failed embedding chapters into MP4")
+        os.replace(tmp_mp4, output_path)
+
+    resolved_out = output_path.resolve()
+    return {
+        "output": str(resolved_out),
+        "source": media.path,
+        "chapters_file": str(chapters_path),
+        "format": "mp4",
+        "chapters": [
+            {"start": start_ms / 1000.0, "end": end_ms / 1000.0, "title": title}
+            for start_ms, end_ms, title in intervals
+        ],
         "duration": media.duration,
         "bytes": resolved_out.stat().st_size,
     }
