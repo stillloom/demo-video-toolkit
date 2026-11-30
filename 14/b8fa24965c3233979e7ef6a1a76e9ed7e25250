@@ -1,0 +1,27 @@
+README.md
+  s_e22392deba8098::t_af70465dcd23ab 1-13
+research/demo-video-tools.md
+  s_e22392deba8098::t_af70465dcd23ab 1-222
+LICENSE
+  s_e22392deba8098::t_289b4ad00fe977 1-21
+research/fixture/scenario.json
+  s_e22392deba8098::t_921b832c161e60 1-12
+research/fixture/settings.html
+  s_e22392deba8098::t_d4e32e4cb48d2d 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "14b8fa24965c3233979e7ef6a1a76e9ed7e25250",
+  "prompts": {},
+  "sessions": {
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
