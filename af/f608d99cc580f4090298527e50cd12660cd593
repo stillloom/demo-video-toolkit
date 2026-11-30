@@ -1,0 +1,52 @@
+tests/test_mcp_server.py
+  s_7038d824c228f9::t_ed410cc22193a5 117
+stillloom_video/sync.py
+  s_7038d824c228f9::t_d4db3839fcc805 1-513
+  s_184f526a2eedd5::t_48cd81447ffc7e 514-522
+tests/test_sync.py
+  s_7038d824c228f9::t_30864103dac833 214,216-218,245-247
+  s_7038d824c228f9::t_22901d8a9248db 552-582
+  s_7038d824c228f9::t_20d8d13cd5523d 1-213,215,219-244,248-551,583-585
+stillloom_video/recipe.py
+  s_7038d824c228f9::t_6e70f971d05c2c 26
+stillloom_video/mcp_server.py
+  s_7038d824c228f9::t_af02df0788e60e 340,345
+stillloom_video/cli.py
+  s_7038d824c228f9::t_8857286908cc96 120-135
+  s_7038d824c228f9::t_76535d98d5ee71 230
+  s_7038d824c228f9::t_0b5ae33205794b 367-404
+README.md
+  s_184f526a2eedd5::t_8331f7fc55fe76 19
+docs/coverage.md
+  s_184f526a2eedd5::t_10828997a9a8ec 12-13
+docs/sequence.md
+  s_184f526a2eedd5::t_e5d93a84d7f8ac 195-243
+examples/settings-angles.recipe.json
+  s_184f526a2eedd5::t_862bda32a2bb40 1-17
+skills/stillloom-video/SKILL.md
+  s_184f526a2eedd5::t_0a2298fb119ffc 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "aff608d99cc580f4090298527e50cd12660cd593",
+  "prompts": {},
+  "sessions": {
+    "s_184f526a2eedd5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ba4-df99-7a20-8231-4aaad93e9338",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    },
+    "s_7038d824c228f9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "agent-21368663-6dc9-451c-94e0-0d31dbca884f",
+        "model": "unknown"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
