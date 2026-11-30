@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "source": "settings.mp4",
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "padding": 0.085,
+    "radius": 18,
+    "background": ["#233755", "#82b7ac"]
+  },
+  "flyIn": {"start": 0, "duration": 1, "from": "left", "tilt": 27},
+  "zooms": [
+    {"start": 1.2, "end": 3.2, "center": [0.84, 0.36], "scale": 1.65, "ease": 0.4},
+    {"start": 3.2, "end": 5.9, "center": [0.21, 0.59], "scale": 1.4, "ease": 0.45}
+  ],
+  "spotlights": [
+    {"start": 3.35, "end": 5.8, "rect": [0.042, 0.53, 0.28, 0.12],
+     "dim": 0.6, "feather": 0.015, "ease": 0.25}
+  ]
+}

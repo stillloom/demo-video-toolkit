@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stillloom-video"
+version = "0.1.0"
+description = "Direct screen-recording demos with a JSON timeline and a local renderer"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.24,<3", "opencv-python-headless>=4.8,<6"]
+
+[project.scripts]
+stillloom-video = "stillloom_video.cli:main"
+
+[project.urls]
+Repository = "https://github.com/stillloom/demo-video-toolkit"
+
+[tool.setuptools]
+packages = ["stillloom_video"]

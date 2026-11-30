@@ -1,10 +1,50 @@
 # Stillloom Demo Video Toolkit
 
-An open-source project for agents that make product demos from screen recordings. The first shot we want an agent to direct is simple to describe: fly a window into view, follow the click, spotlight the result, then hold long enough to read it.
+Turn an existing screen recording into a product demo with a JSON timeline. The local renderer flies a rounded window onto a gradient canvas, zooms to a source coordinate and spotlights a result while the footage keeps playing. An agent can inspect a PNG at any timestamp, change one cue and render the same shot again.
 
-**Current release: the research atlas.** Start with the [233-entry A–Z product and tool index](research/index.md) to look up a competitor, or the [effect guide](research/effects.md) to work backward from a shot. The included video is an experiment rendered with Screenplay. Stillloom's own renderer is the next development phase.
+[Watch the six-second example](examples/settings-demo.mp4) · [Read its timeline](examples/settings.json) · [Explore the 233-entry research atlas](research/index.md)
 
-## Find a tool, its limits or a visual reference
+## Render the example
+
+Install Python 3.10+ and put FFmpeg and ffprobe on your PATH. The FFmpeg build needs the libx264 encoder. From a clone of this repository:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+stillloom-video check examples/settings.json
+stillloom-video frame examples/settings.json --at 4.2 -o preview.png
+stillloom-video render examples/settings.json -o demo.mp4
+```
+
+With uv and FFmpeg already installed, an agent can run the CLI directly from GitHub against a local recording:
+
+```sh
+uvx --from git+https://github.com/stillloom/demo-video-toolkit.git stillloom-video init recording.mp4 -o edit.json
+```
+
+The example footage contains three states captured from the [settings fixture](research/fixture/settings.html). The button changes on the right and a confirmation appears on the left. The timeline directs attention to each in turn. To use your own footage:
+
+```sh
+stillloom-video probe recording.mp4
+stillloom-video init recording.mp4 -o edit.json
+stillloom-video frame edit.json --source --at 0 -o source.png
+```
+
+Use the source PNG to locate controls and results. For a box at pixel (100, 200) with size 300 × 80 in a 1000 × 800 source, enter `[0.1, 0.25, 0.3, 0.1]`. Edit the generated file, run `check`, and use `frame` to inspect the entrance, click and result before rendering. Commands return JSON. Runtime and validation failures write a JSON error to stderr and exit nonzero. Projects resolve the source path relative to the JSON file. MP4 output uses H.264 video and includes the first audio stream as AAC when present.
+
+## Direct a shot
+
+| Field | What it controls |
+|---|---|
+| `canvas` | Output width, height and fps; two background colors; window padding as a fraction of the shorter canvas dimension; corner radius in output pixels. The window keeps the source aspect ratio. |
+| `flyIn` | Entrance start and duration in seconds, direction (`left`, `right`, `bottom`) and tilt in degrees. Omit for a stationary window. |
+| `zooms` | For each time span, supply magnification and a normalized source center. The camera clamps at the edges. Ease controls the time spent entering and leaving the zoom. Use separate, non-overlapping spans. |
+| `spotlights` | One or more normalized source rectangles `[left, top, width, height]`. Each has its own time span, outside dimming, feather width as a fraction of the shorter source dimension, and fade time. The aperture follows its content through the zoom and window transform. |
+
+Times use seconds from the first displayed video frame. Coordinates start at the top left. A still preview samples frame `floor(seconds × output fps)`; the MP4 applies lossy compression to those composited frames. The renderer works offline after installation. Version 0.1 supports a single source recording and explicit timing and targets.
+
+## Research atlas
 
 | Question | Research |
 |---|---|
