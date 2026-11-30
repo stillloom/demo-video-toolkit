@@ -373,6 +373,54 @@ class ArtboardContainLayoutTest(unittest.TestCase):
             # Effective rendered font height = fontSize * scale == 10 * 0.125 == 1.25.
             self.assertAlmostEqual(layer["fontSize"] * layer["scale"][0], 1.25, places=4)
 
+    def test_extreme_upscale_clamps_max_dimension_and_scales_scalar_padding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            comp = _write_json(
+                base / "large_glow.json",
+                {
+                    "version": 1,
+                    "canvas": {"width": 1280, "height": 720, "duration": 1.0},
+                    "layers": [
+                        {
+                            "id": "huge-glow",
+                            "type": "ellipse",
+                            "x": 640,
+                            "y": 360,
+                            "width": 5000,
+                            "height": 4000,
+                            "fill": "#0ea5e944",
+                            "keyframes": [
+                                {"at": 0.0, "scale": 1.0, "easing": "linear"},
+                                {"at": 1.0, "scale": 1.2},
+                            ],
+                        },
+                        {
+                            "id": "pill",
+                            "type": "text",
+                            "text": "Badge",
+                            "fontSize": 20,
+                            "padding": 10,
+                            "background": "#111827ff",
+                        },
+                    ],
+                },
+            )
+            out = base / "4k.json"
+            adapt(comp, out, profile="youtube-4k")  # 3840x2160 -> s = 3.0
+            spec = load_composition(out)
+            by_id = {layer["id"]: layer for layer in spec["layers"]}
+            glow = by_id["huge-glow"]
+            self.assertLessEqual(glow["width"], 7680.0)
+            self.assertAlmostEqual(glow["width"] * glow["scale"][0], 15000.0, places=2)
+            self.assertAlmostEqual(glow["height"] * glow["scale"][1], 12000.0, places=2)
+            self.assertAlmostEqual(glow["width"] * glow["keyframes"][1]["scaleX"], 18000.0, places=2)
+
+            raw = json.loads(out.read_text(encoding="utf-8"))
+            raw_pill = next(layer for layer in raw["layers"] if layer["id"] == "pill")
+            self.assertEqual(raw_pill["padding"], 30)
+            self.assertEqual(raw_pill["fontSize"], 60)
+
 
 class ArtboardRenderAndOverridesTest(unittest.TestCase):
     def test_real_wide_and_vertical_frames_prove_rearrangement_and_asset_rebasing(self):
@@ -746,6 +794,12 @@ class ArtboardValidationAndSafetyTest(unittest.TestCase):
             comp_link.symlink_to(comp)
             with self.assertRaisesRegex(ValueError, "cannot overwrite"):
                 adapt(comp, comp_link, profile="square")
+
+            # Cannot overwrite source composition via hard link.
+            comp_hardlink = base / "hardlink_to_comp.json"
+            os.link(comp, comp_hardlink)
+            with self.assertRaisesRegex(ValueError, "cannot overwrite"):
+                adapt(comp, comp_hardlink, profile="square")
 
             # Cannot overwrite overrides file.
             with self.assertRaisesRegex(ValueError, "cannot overwrite"):

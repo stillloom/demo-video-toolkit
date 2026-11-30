@@ -49,7 +49,7 @@ stillloom-video adapt examples/signal.json --profile youtube-shorts \
 stillloom-video compose vertical-design.json -o signal-short.mp4
 ```
 
-`reframe` keeps the screen-demo timeline editable and uses the zoom and spotlight targets to choose a window crop. The four full-screen social profiles also place canvas captions inside an editable `safeRect` at `[0.07, 0.12, 0.78, 0.66]`. Existing caption bounds take precedence. `adapt` fits a general composition to a new canvas. Its optional overrides let you move the headline, resize the subject or replace layer keyframes specifically for that output. HTML scenes receive the requested viewport and can use media queries. Python scenes can choose their own layout from the canvas dimensions.
+`reframe` keeps the screen-demo timeline editable and uses the zoom and spotlight targets to choose a window crop. The four full-screen social profiles also place canvas captions inside an editable `safeRect` at `[0.07, 0.12, 0.78, 0.66]`. Existing caption bounds take precedence. `adapt` fits a general composition to a new canvas. Its optional overrides let you move the headline, resize the subject or replace layer keyframes specifically for that output. HTML scenes receive the requested viewport and can use media queries. Python scenes can choose their own layout from the canvas dimensions. [Layer override reference](artboard.md)
 
 ## Check titles against viewer controls
 
