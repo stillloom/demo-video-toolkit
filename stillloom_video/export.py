@@ -26,6 +26,7 @@ from .media import (
     _validate_output_path,
 )
 from .profiles import resolve_size
+from .subtitles import _check_separate_output, format_srt, parse_subtitles
 
 SUPPORTED_FORMATS = (".mp4", ".webm", ".gif", ".webp", ".png")
 CAPTION_FORMATS = (".vtt", ".srt")
@@ -1169,5 +1170,66 @@ def write_captions(cues: Sequence[dict[str, Any]], output: Path) -> dict[str, An
         "format": fmt,
         "cues": len(normalized),
         "duration": max((item[1] for item in normalized), default=0.0),
+        "bytes": resolved_out.stat().st_size,
+    }
+
+
+def embed_captions(
+    source: Path,
+    captions: Path,
+    output: Path,
+    language: str = "eng",
+) -> dict[str, Any]:
+    """Package a video with a switchable mov_text caption track in an MP4.
+
+    Stream-copies video and all audio tracks from ``source``, explicitly
+    replaces any prior subtitle streams, and writes ``output`` atomically.
+    """
+    output_path = Path(output)
+    if output_path.suffix.lower() != ".mp4":
+        raise ValueError("embed-captions output must end in .mp4")
+    if not isinstance(language, str) or not re.fullmatch(r"[A-Za-z]{3}", language):
+        raise ValueError("language must be a three-letter code like 'eng' or 'fra'")
+    language = language.lower()
+
+    media = _inspect(source)
+    captions_path = Path(captions).resolve()
+    _check_separate_output(output_path, [(Path(media.path), "source"), (captions_path, "captions")])
+    cues = parse_subtitles(captions_path)
+    if not cues:
+        raise ValueError("captions file contains no cues")
+    previous_end = 0.0
+    for index, cue in enumerate(cues, start=1):
+        if cue["start"] < previous_end:
+            raise ValueError(f"caption cue {index} starts before the previous cue ends")
+        if cue["end"] > media.duration + 1e-12:
+            raise ValueError(f"caption cue {index} ends past the source duration ({media.duration:g}s)")
+        previous_end = cue["end"]
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=output_path.parent, prefix=".stillloom-export-") as temp:
+        tmp_srt = Path(temp) / "captions.srt"
+        tmp_mp4 = Path(temp) / "output.mp4"
+        tmp_srt.write_text(format_srt(cues), encoding="utf-8")
+        cmd = [
+            "ffmpeg", "-nostdin", "-v", "error", "-xerror", "-i", media.path,
+            "-f", "srt", "-i", str(tmp_srt),
+            "-map", "0:v", "-map", "0:a?", "-map", "1:s:0",
+            "-c", "copy", "-c:s", "mov_text", "-metadata:s:s:0", f"language={language}",
+            "-movflags", "+faststart", str(tmp_mp4),
+        ]
+        _run_ffmpeg(cmd, "ffmpeg failed embedding captions into MP4")
+        os.replace(tmp_mp4, output_path)
+
+    resolved_out = output_path.resolve()
+    return {
+        "output": str(resolved_out),
+        "source": media.path,
+        "captions": str(captions_path),
+        "format": "mp4",
+        "subtitle_codec": "mov_text",
+        "language": language,
+        "cues": len(cues),
+        "duration": media.duration,
         "bytes": resolved_out.stat().st_size,
     }

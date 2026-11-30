@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "inputs": {"movie": "settings.mp4", "captions": "weekly-captions.vtt"},
+  "steps": [
+    {"id": "delivery", "op": "embed-captions", "args": {"source": {"ref": "movie"}, "captions": {"ref": "captions"}, "language": "eng"}, "out": "weekly-captioned.mp4"}
+  ]
+}

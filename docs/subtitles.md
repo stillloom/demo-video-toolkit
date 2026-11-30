@@ -106,3 +106,42 @@ the source recording's clock.
 For the same edit and render in one command, run
 `stillloom-video recipe examples/confirmation-first.recipe.json -o out/cue-demo`.
 Python and MCP expose `select_cues`, and recipes use `select-cues`.
+
+## Deliver one MP4 with switchable captions
+
+Package the original weekly settings demo with a text track that viewers can
+toggle in a player with MP4 subtitle support. The video and audio streams are
+copied, so packaging takes no additional video encode. The output contains
+one subtitle track. Earlier subtitle tracks in the input movie are replaced.
+
+```sh
+stillloom-video embed-captions examples/settings.mp4 examples/weekly-captions.vtt --language eng -o out/weekly-captioned.mp4
+ffmpeg -v error -i out/weekly-captioned.mp4 -map 0:s:0 -f srt -
+```
+
+Use plain-text SRT or WebVTT cues in playback order, with each cue ending
+before or at the next cue's start and within the movie duration. Use a
+three-letter language code such as `eng` or `fra`. Edit the example VTT and
+run `stillloom-video recipe examples/captioned-mp4.recipe.json -o out/delivery`
+to rebuild the file. Open it in VLC, select the English subtitle track, and
+seek to 4.2 seconds to preview “Check the confirmation”.
+
+The Python function is `stillloom_video.export.embed_captions`. The MCP tool
+is `embed_captions` and accepts the same source, captions, output and language.
+
+For a quick captioned frame using an FFmpeg build with the `subtitles`
+filter, decode from the start so the subtitle renderer sees the movie clock:
+
+```sh
+ffmpeg -i out/weekly-captioned.mp4 -vf subtitles=out/weekly-captioned.mp4 -ss 4.5 -frames:v 1 out/confirmation.png
+```
+
+For a portrait delivery, reframe and render the project first, then run
+`embed-captions` on that finished MP4. Caption timestamps carry over when
+the edit keeps the original timing.
+
+```sh
+stillloom-video reframe examples/settings.json --profile portrait --width 360 -o out/phone.json
+stillloom-video render out/phone.json -o out/phone.mp4
+stillloom-video embed-captions out/phone.mp4 examples/weekly-captions.vtt -o out/phone-captioned.mp4
+```

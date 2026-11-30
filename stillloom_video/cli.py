@@ -112,6 +112,10 @@ def parser():
     subtitles = commands.add_parser("import-subtitles", help="Add SRT or WebVTT cues to a copy of a project")
     subtitles.add_argument("project", type=Path)
     subtitles.add_argument("captions", type=Path)
+    embed = commands.add_parser("embed-captions", help="Package a movie and switchable SRT or WebVTT captions in an MP4")
+    embed.add_argument("source", type=Path)
+    embed.add_argument("captions", type=Path)
+    embed.add_argument("--language", default="eng", help="Three-letter MP4 language code (default: eng)")
     cue_cut = commands.add_parser("select-cues", help="Build an editable sequence from ordered SRT or WebVTT cue numbers")
     cue_cut.add_argument("source", type=Path)
     cue_cut.add_argument("captions", type=Path)
@@ -227,7 +231,7 @@ def parser():
     player.add_argument("--chapters", type=Path)
     player.add_argument("--captions", type=Path)
     player.add_argument("--language", default="en")
-    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, cue_cut, sync, track, speech, player, launch):
+    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, embed, cue_cut, sync, track, speech, player, launch):
         sub.add_argument("-o", "--output", required=True, type=Path)
     return cli
 
@@ -361,6 +365,9 @@ def run(args):
     if args.command == "import-subtitles":
         from .subtitles import import_subtitles
         return import_subtitles(args.project, args.captions, args.output)
+    if args.command == "embed-captions":
+        from .export import embed_captions
+        return embed_captions(args.source, args.captions, args.output, args.language)
     if args.command == "select-cues":
         from .subtitles import select_cues
         return select_cues(args.source, args.captions, args.output, args.cues)
