@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "inputs": {"pan": "settings-pan.graph.json"},
+  "steps": [
+    {"id": "recording", "op": "graph", "args": {"project": {"ref": "pan"}}, "out": "pan.mp4"},
+    {"id": "track", "op": "track-target", "args": {"source": {"ref": "recording"}, "rect": [0.09, 0.36, 0.25, 0.1]}, "out": "track.json"},
+    {"id": "preview", "op": "shot", "args": {"project": {"ref": "track"}}, "out": "tracked.mp4"}
+  ]
+}

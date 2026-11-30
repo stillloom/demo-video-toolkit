@@ -85,7 +85,7 @@ Try this brief with your agent:
 | Step | Commands and examples |
 |---|---|
 | Get footage | [Script a browser take](docs/capture.md), [record a desktop](docs/desktop.md), or import a local movie with `init`. |
-| Direct the viewer | [Keyframe the window, pan, zoom, magnify, move a cursor or follow a result](docs/camera.md). [Add titles, captions and redactions](docs/overlays.md). |
+| Direct the viewer | [Keyframe the window, pan, zoom, magnify, move a cursor or follow a result](docs/camera.md). [Track a moving target on imported footage](docs/camera.md#track-a-target-in-imported-footage). [Add titles, captions and redactions](docs/overlays.md). |
 | Edit and narrate | [Assemble multiple shots, trim, retime, hold and mix tracks](docs/sequence.md). Generate an offline voice with `narrate`, [composite a presenter](docs/presenter.md), or [import subtitles](docs/subtitles.md). |
 | Inspect and deliver | [Verify a movie against its project](docs/verify.md), [encode web formats](docs/export.md), or export transparent PNG and ProRes 4444 layers. `bundle` creates a self-hostable player. |
 
