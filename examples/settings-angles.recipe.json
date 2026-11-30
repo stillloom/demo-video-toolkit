@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "inputs": {"wide": "settings.mp4", "detail": "settings-button.mp4"},
+  "steps": [
+    {
+      "id": "edit", "op": "sync-cameras", "out": "edit.json",
+      "args": {
+        "cameras": [
+          {"name": "wide", "source": {"ref": "wide"}, "cue": 2.4},
+          {"name": "detail", "source": {"ref": "detail"}, "cue": 1.4}
+        ],
+        "switches": [{"camera": "detail", "at": 1}, {"camera": "wide", "at": 2}]
+      }
+    },
+    {"id": "preview", "op": "assemble", "args": {"sequence": {"ref": "edit"}}, "out": "preview.mp4"}
+  ]
+}

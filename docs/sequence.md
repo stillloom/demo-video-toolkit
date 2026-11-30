@@ -192,3 +192,52 @@ Each overlay (`narration` or `music`) supports:
 ## Transition between scenes
 
 Put `"transition": {"type": "fade", "duration": 0.4}` on an incoming scene. The effect overlaps its beginning with the preceding scene's ending, and fades both audio tracks across the same interval. Supported transitions include `fade`, `fadeblack`, `dissolve`, `wipeleft`, `wiperight`, `slideleft`, `slideright`, `smoothup` and `circleopen`. Durations round to whole frames and each affected scene must retain a frame outside its transitions. The assembly result reports the adjusted scene start times, which can also be used for player chapters.
+
+## Synchronize camera angles
+
+Mark one event visible or audible in every take, such as a clap, flash or button
+press. Read its timestamp in seconds from each **source**. Two cameras can see
+the same event at different file timestamps because recording started at
+different times. A single cue aligns recordings that run at the same speed.
+For long takes, check a second event near the end for clock drift.
+
+The [editable camera edit](../examples/settings-angles.recipe.json) uses the original
+notification-settings recording and a cropped view that starts one second
+later. The button first changes to “Saving…” at 2.4 seconds in the wide take
+and 1.4 seconds in the detail take. The edit cuts in to show the button change
+and returns to the wide view for the confirmation. To reproduce the detail
+take from the repository root:
+
+```sh
+ffmpeg -ss 1 -i examples/settings.mp4 -vf crop=576:324:384:30 \
+  -an -c:v libx264 -crf 15 settings-button.mp4
+```
+
+Watch the [five-second assembled edit](media/settings-angles.mp4), or rebuild it
+and inspect the detail shot:
+
+```sh
+stillloom-video recipe examples/settings-angles.recipe.json -o angles
+ffmpeg -ss 1.5 -i angles/preview.mp4 -frames:v 1 detail.png
+```
+
+To revise the camera choices, change the recipe's `switches`. For the same
+edit without a recipe, run:
+
+```sh
+stillloom-video sync-cameras --camera wide=examples/settings.mp4@2.4 \
+  --camera detail=examples/settings-button.mp4@1.4 \
+  --switch detail@1 --switch wide@2 -o edit.json
+stillloom-video assemble edit.json -o preview.mp4
+```
+
+Time zero is the first instant covered by **all** cameras. Here it maps to
+1 second in the wide take and 0 seconds in the detail take. The first camera
+opens the edit. Switch times and optional `--start` and `--end` are seconds
+from this common origin. Cuts use the output frame clock. By default, audio
+follows the selected angle. Pass `--audio NAME` to keep one camera's recorded
+audio across cuts. Both example takes are silent.
+
+Python exposes `stillloom_video.sync.sync_cameras`, and MCP exposes
+`sync_cameras`. Pass the recipe's camera and switch arrays, replace each
+source reference with its local path, and supply an output JSON path.

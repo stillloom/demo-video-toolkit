@@ -337,10 +337,12 @@ def create_server() -> Any:
     from .export import export_video
     from .presenter import presenter
     from .subtitles import import_subtitles, select_cues, transcribe
+    from .sync import sync_cameras
     server.add_tool(export_video, description="Encode a movie for delivery as MP4, WebM, GIF, animated WebP, or PNG.")
     server.add_tool(presenter, description="Composite a separate presenter video over the screen with optional audio ducking.")
     server.add_tool(import_subtitles, description="Turn SRT or WebVTT cues into editable captions in a new project.")
     server.add_tool(select_cues, description="Build an editable sequence JSON from ordered 1-based SRT or WebVTT cue numbers.")
+    server.add_tool(sync_cameras, description="Align camera takes on a shared cue timestamp per camera and write an editable sequence JSON with angle switches.")
     server.add_tool(transcribe, description="Create timed subtitles locally using the optional speech extra. A named model may download on first use.")
     server.add_tool(doctor, description="Check locally installed rendering and speech tools.")
     server.add_tool(reframe, description="Create a new landscape, square or portrait project; focus fit reserves room for spotlight targets.")

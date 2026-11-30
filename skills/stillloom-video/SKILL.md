@@ -14,6 +14,7 @@ For a first render, run `stillloom-video start` to list runnable workflows. For 
 | Task | Building blocks |
 |---|---|
 | Use existing media | Probe and storyboard the recording. Trim, join, retime and mix using `cut`, `join`, `assemble` and `mix`. |
+| Switch cameras | Mark one shared event in every take. Run `sync-cameras` (MCP `sync_cameras`) and render its sequence with `assemble`. Read `guide sequence`. |
 | Cut by transcript | Read the SRT or VTT sidecar. Pass cue numbers in playback order to `select-cues` (MCP `select_cues`), adjust the generated scene trims, and run `assemble`. Read `guide subtitles`. |
 | Draw or code a scene | Use layered JSON for spatial layouts and keyframes, HTML for DOM/Canvas/WebGL, or a Python frame program for arbitrary pixels. Use a filter graph for FFmpeg filters, stream maps and codecs. |
 | Invent a new effect on footage | Open the recording with the Python clip API. Compose `trim`, `speed`, `transform`, `overlay` and `concatenate`. Put reusable inputs in a `build(params)` factory. Edit audio with the mixer and supply it when encoding. Read `guide clips` and `guide programs`. |
