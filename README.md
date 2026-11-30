@@ -2,7 +2,7 @@
 
 An end-to-end open-source video editing toolkit for AI agents. Start with footage, a browser workflow or an empty canvas. Cut and join clips, animate layered artwork, mix a soundtrack, inspect individual frames and encode the result locally. Claude Code, Cursor, Codex and other agents can use the same files and commands.
 
-[Watch the four-scene reel](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4) · [Rebuild the reel](examples/make_reel.py) · [Watch a narrated screen demo](examples/weekly-launch.mp4) · [Edit its timeline](examples/weekly-launch.json) · [See feature coverage](docs/coverage.md)
+[Watch the launch film](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-launch.mp4) · [Watch the four-scene reel](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4) · [Rebuild the reel](examples/make_reel.py) · [Watch a narrated screen demo](examples/weekly-launch.mp4) · [Edit its timeline](examples/weekly-launch.json) · [See feature coverage](docs/coverage.md)
 
 [![Four frames from the reel showing animated type, procedural waves, orbital telemetry and a recorded confirmation](examples/reel-preview.jpg)](https://github.com/stillloom/demo-video-toolkit/releases/download/v0.3.0/stillloom-reel.mp4)
 
@@ -26,6 +26,14 @@ stillloom-video program study.py -o study.mp4
 ```
 
 Use `stillloom-video guide` to list installed authoring references. `stillloom-video guide programs` returns the frame-function contract. Starter templates are ordinary files that agents can edit and version.
+
+## Deliver a horizontal film, vertical Short and square cut
+
+```sh
+stillloom-video deliver master.mp4 -o social
+```
+
+This creates five named MP4 files and a manifest covering Reels, TikTok, YouTube Shorts, horizontal YouTube and square feeds. Use a subject-focused crop on a finished movie, or rearrange individual layers on an editable vertical artboard. [Profiles, framing and safe-area previews](docs/social.md)
 
 ## Cut and join existing footage
 

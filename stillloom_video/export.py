@@ -7,6 +7,7 @@ import functools
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -24,9 +25,15 @@ from .media import (
     _run_ffprobe,
     _validate_output_path,
 )
+from .profiles import resolve_size
 
 SUPPORTED_FORMATS = (".mp4", ".webm", ".gif", ".webp", ".png")
 CAPTION_FORMATS = (".vtt", ".srt")
+FIT_MODES = ("contain", "cover")
+DEFAULT_FIT = "contain"
+DEFAULT_FOCUS = (0.5, 0.5)
+DEFAULT_BACKGROUND = "#101218"
+_HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 MIN_WIDTH = 2
 MAX_DIMENSION = 7680
@@ -64,6 +71,37 @@ def _validate_fps(fps: int | None) -> int | None:
     if fps < MIN_FPS or fps > MAX_FPS:
         raise ValueError(f"fps must be between {MIN_FPS} and {MAX_FPS}, got {fps}")
     return fps
+
+
+def _validate_fit(fit: str) -> str:
+    if not isinstance(fit, str) or fit not in FIT_MODES:
+        allowed = ", ".join(repr(mode) for mode in FIT_MODES)
+        raise ValueError(f"fit must be one of {allowed}, got {fit!r}")
+    return fit
+
+
+def _validate_focus(focus: Sequence[float]) -> tuple[float, float]:
+    if isinstance(focus, (str, bytes)) or not isinstance(focus, Sequence) or len(focus) != 2:
+        raise ValueError(f"focus must be a 2-element (x, y) sequence, got {focus!r}")
+    parsed: list[float] = []
+    for axis, raw in zip(("x", "y"), focus):
+        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+            raise ValueError(
+                f"focus.{axis} must be a finite number between 0 and 1, got {raw!r}"
+            )
+        value = float(raw)
+        if not math.isfinite(value) or value < 0.0 or value > 1.0:
+            raise ValueError(f"focus.{axis} must be between 0 and 1, got {raw!r}")
+        parsed.append(0.0 if value == 0.0 else value)
+    return (parsed[0], parsed[1])
+
+
+def _validate_background(background: str) -> str:
+    if not isinstance(background, str) or not _HEX_COLOR_RE.match(background):
+        raise ValueError(
+            f"background must be a 6-digit hex color like '{DEFAULT_BACKGROUND}', got {background!r}"
+        )
+    return background.lower()
 
 
 def _target_dimensions(media: _MediaInfo, width: int | None, fmt: str) -> tuple[int, int]:
@@ -143,6 +181,48 @@ def _video_filter(out_width: int, out_height: int, fps: int | None = None) -> st
     return ",".join(parts)
 
 
+def _fixed_canvas_video_filter(
+    disp_w: int,
+    disp_h: int,
+    out_width: int,
+    out_height: int,
+    fps: int | None,
+    fit: str,
+    focus: tuple[float, float],
+    background: str,
+) -> str:
+    parts = ["setpts=PTS-STARTPTS"]
+    if fps is not None:
+        parts.append(f"fps={fps}:start_time=0:eof_action=pass")
+
+    if fit == "contain":
+        scale_factor = min(out_width / disp_w, out_height / disp_h)
+        scaled_w = max(1, min(out_width, int(round(disp_w * scale_factor))))
+        scaled_h = max(1, min(out_height, int(round(disp_h * scale_factor))))
+        parts.append(f"scale={scaled_w}:{scaled_h}:flags=lanczos")
+        parts.append("setsar=1")
+        if scaled_w != out_width or scaled_h != out_height:
+            pad_x = (out_width - scaled_w) // 2
+            pad_y = (out_height - scaled_h) // 2
+            hex_color = background.lstrip("#")
+            parts.append(f"pad={out_width}:{out_height}:{pad_x}:{pad_y}:color=0x{hex_color}")
+    else:
+        # Crop in the decoder's pixel grid before enlarging. This bounds intermediate
+        # frames even when a narrow slice of an ultrawide recording fills a tall output.
+        ratio = (out_width / out_height) / (disp_w / disp_h)
+        visible_w, visible_h = min(1.0, ratio), min(1.0, 1 / ratio)
+        if visible_w < 1 or visible_h < 1:
+            fx, fy = focus
+            parts.append(
+                f"crop=w='max(1,round(iw*{visible_w:.14g}))':h='max(1,round(ih*{visible_h:.14g}))':"
+                f"x='clip(round(iw*{fx:.14g}-ow/2),0,iw-ow)':"
+                f"y='clip(round(ih*{fy:.14g}-oh/2),0,ih-oh)':exact=1"
+            )
+        parts.extend([f"scale={out_width}:{out_height}:flags=lanczos", "setsar=1"])
+
+    return ",".join(parts)
+
+
 def _run_ffmpeg(
     cmd: list[str],
     context: str,
@@ -209,10 +289,23 @@ def _export_video_container(
     fps: int | None,
     source_fps: float | None,
     fmt: str,
+    *,
+    fixed_canvas: bool = False,
+    profile: str | None = None,
+    fit: str = DEFAULT_FIT,
+    focus: tuple[float, float] = DEFAULT_FOCUS,
+    background: str = DEFAULT_BACKGROUND,
 ) -> dict[str, Any]:
     parent_dir = output_path.parent.resolve()
     tmp_path: Path | None = None
     replaced = False
+    vf = (
+        _fixed_canvas_video_filter(
+            media.width, media.height, out_w, out_h, fps, fit, focus, background
+        )
+        if fixed_canvas
+        else _video_filter(out_w, out_h, fps)
+    )
     try:
         with tempfile.NamedTemporaryFile(
             dir=parent_dir,
@@ -236,7 +329,7 @@ def _export_video_container(
             "-map",
             f"0:{media.video_index}",
             "-vf",
-            _video_filter(out_w, out_h, fps),
+            vf,
         ]
 
         include_audio = media.has_audio and media.audio_index is not None
@@ -310,7 +403,7 @@ def _export_video_container(
 
     resolved_out = output_path.resolve()
     effective_fps = fps if fps is not None else _format_fps_value(source_fps)
-    return {
+    result: dict[str, Any] = {
         "output": str(resolved_out),
         "source": media.path,
         "format": fmt,
@@ -323,6 +416,16 @@ def _export_video_container(
         "duration": target_duration,
         "bytes": resolved_out.stat().st_size,
     }
+    if fixed_canvas:
+        result.update(
+            {
+                "profile": profile,
+                "fit": fit,
+                "focus": [focus[0], focus[1]],
+                "background": background,
+            }
+        )
+    return result
 
 
 def _export_gif(
@@ -882,8 +985,20 @@ def export_video(
     output: Path,
     width: int | None = None,
     fps: int | None = None,
+    *,
+    profile: str | None = None,
+    height: int | None = None,
+    fit: str = DEFAULT_FIT,
+    focus: tuple[float, float] = DEFAULT_FOCUS,
+    background: str = DEFAULT_BACKGROUND,
 ) -> dict[str, Any]:
-    """Export a video to MP4, WebM, GIF, animated WebP, or a representative poster PNG."""
+    """Export a video to MP4, WebM, GIF, animated WebP, or a representative poster PNG.
+
+    When ``profile`` or ``height`` is provided, produces a fixed-canvas MP4 or WebM
+    normalized to square upright pixels without stretching, using ``fit``
+    (``'contain'`` letterbox with ``background`` or ``'cover'`` crop around normalized
+    ``focus``).
+    """
     output_path = Path(output)
     suffix = output_path.suffix.lower()
     if suffix not in SUPPORTED_FORMATS:
@@ -893,8 +1008,41 @@ def export_video(
         )
     fmt = suffix[1:]
 
-    validated_width = _validate_width(width, fmt)
     validated_fps = _validate_fps(fps)
+    validated_fit = _validate_fit(fit)
+    validated_focus = _validate_focus(focus)
+    validated_background = _validate_background(background)
+
+    fixed_canvas = profile is not None or height is not None
+    if fixed_canvas:
+        if fmt not in ("mp4", "webm"):
+            raise ValueError(
+                f"fixed-canvas export with profile/height is only supported for .mp4 and .webm "
+                f"outputs, got {suffix!r}; export to .mp4 or .webm instead, or omit profile and "
+                f"height for unprofiled {suffix} export"
+            )
+        if profile is not None and not isinstance(profile, str):
+            raise ValueError(f"profile must be a string or None, got {type(profile).__name__}")
+        out_w, out_h = resolve_size(profile, width, height)
+        media = _inspect(source)
+        output_path = _validate_output_path(output_path, Path(media.path))
+        source_fps = _probe_source_fps(media) if validated_fps is None else None
+        return _export_video_container(
+            media,
+            output_path,
+            out_w,
+            out_h,
+            validated_fps,
+            source_fps,
+            fmt,
+            fixed_canvas=True,
+            profile=profile,
+            fit=validated_fit,
+            focus=validated_focus,
+            background=validated_background,
+        )
+
+    validated_width = _validate_width(width, fmt)
 
     media = _inspect(source)
     output_path = _validate_output_path(output_path, Path(media.path))

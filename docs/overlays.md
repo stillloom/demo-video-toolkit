@@ -41,7 +41,7 @@ out_frame = draw_canvas(canvas, overlays, t)
 
 ### 1. `caption` (default `space`: `"canvas"`)
 
-Centered subtitle or lower-third pill with automatic word wrapping and frame-safe clamping.
+Centered subtitle or lower-third pill with automatic word wrapping and frame-safe clamping. Optional `safeRect: [x, y, width, height]` confines the whole caption to a normalized region in its layer space, including its background.
 
 | Field | Required | Default | Constraints |
 |---|---|---|---|

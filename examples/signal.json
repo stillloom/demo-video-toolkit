@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "canvas": {"width": 1920, "height": 1080, "fps": 30, "duration": 4, "background": "#151c23"},
+  "layers": [
+    {"id": "halo", "type": "ellipse", "x": 1380, "y": 540, "width": 610, "height": 610, "stroke": "#82978a", "strokeWidth": 2},
+    {"id": "orbit", "type": "ellipse", "x": 1380, "y": 540, "width": 610, "height": 180, "stroke": "#f6aa72", "strokeWidth": 5,
+     "keyframes": [{"at": 0, "rotation": -32}, {"at": 4, "rotation": 148}]},
+    {"id": "core", "type": "ellipse", "x": 1380, "y": 540, "width": 130, "height": 130, "fill": "#f6aa72",
+     "keyframes": [{"at": 0, "scale": 0.72, "easing": "smooth"}, {"at": 2, "scale": 1.12, "easing": "smooth"}, {"at": 4, "scale": 0.72}]},
+    {"id": "headline", "type": "text", "anchor": "top-left", "x": 170, "y": 370, "text": "Signal study", "family": "serif", "fontSize": 128, "color": "#f9f2d7"},
+    {"id": "caption", "type": "text", "anchor": "top-left", "x": 180, "y": 575, "text": "One revolution every eight seconds.", "fontSize": 36, "color": "#acbeb2"}
+  ]
+}

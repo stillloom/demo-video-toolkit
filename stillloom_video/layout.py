@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 
+from .profiles import resolve_size
 from .media import probe
 from .project import load_project, validate_duration
 
@@ -34,12 +35,14 @@ def focus_aspect(project, media, width, height):
     return round(max(.05, min(20.0, aspect)), 5)
 
 
-def reframe(path: Path, output: Path, layout: str, fit: str = "focus") -> dict:
-    if layout not in ("landscape", "portrait", "square") or fit not in ("focus", "contain", "cover"):
-        raise ValueError("unknown layout or fit mode")
+def reframe(path: Path, output: Path, layout: str | None = None, fit: str = "focus", *,
+            width: int | None = None, height: int | None = None) -> dict:
+    if fit not in ("focus", "contain", "cover"):
+        raise ValueError("fit must be focus, contain or cover")
+    width, height = resolve_size(layout, width, height)
+    if min(width, height) < 64:
+        raise ValueError("shot canvas dimensions must be at least 64 pixels")
     project = load_project(path)
-    width, height = {"landscape": (1280, 720), "portrait": (720, 1280),
-                     "square": (1080, 1080)}[layout]
     media = probe(project["source"])
     validate_duration(project, media["duration"])
     if output.suffix.lower() != ".json":
@@ -49,12 +52,17 @@ def reframe(path: Path, output: Path, layout: str, fit: str = "focus") -> dict:
     variant["canvas"] = {**variant.get("canvas", {}), "width": width, "height": height,
                          "fit": "cover" if fit == "focus" else fit}
     variant["canvas"].pop("windowAspect", None)
+    if layout in ("instagram-reels", "tiktok", "youtube-shorts", "instagram-story") and height > width:
+        for overlay in variant.get("overlays", []):
+            if overlay["type"] == "caption" and overlay.get("space", "canvas") == "canvas":
+                overlay.setdefault("safeRect", [.07, .12, .78, .66])
     if fit == "focus":
         variant["canvas"]["windowAspect"] = focus_aspect(project, media, width, height)
     # A small variant may have a smaller maximum valid corner radius.
     if "radius" in variant["canvas"]:
         variant["canvas"]["radius"] = min(variant["canvas"]["radius"], min(width, height) / 2)
     variant["source"] = os.path.relpath(project["source"], output.parent.resolve())
+    output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("x", encoding="utf-8") as out:
         out.write(json.dumps(variant, ensure_ascii=False, indent=2) + "\n")
     return {"project": str(output.resolve()), "width": width, "height": height, "fit": fit}

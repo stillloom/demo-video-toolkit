@@ -7,7 +7,7 @@
     {
       "name": "stillloom-video",
       "source": "./",
-      "description": "Local launch-video tools for agents"
+      "description": "Create, edit and deliver video with your coding agent"
     }
   ],
   "description": "Open-source video authoring tools for agents."

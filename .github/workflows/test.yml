@@ -24,3 +24,7 @@ jobs:
           stillloom-video mix score.json -o score.wav
           stillloom-video new python -o scene.py
           stillloom-video program scene.py --at 0.5 -o frame.png
+          stillloom-video profiles
+          stillloom-video adapt composition.json --profile youtube-shorts --width 180 -o short.json
+          stillloom-video compose short.json --at 1 -o short.png
+          stillloom-video safe-area short.png -o review.png

@@ -90,6 +90,14 @@ Any local stdio MCP client can launch `stillloom-video-mcp`:
   }
   ```
 
+### OpenCode
+
+In the project’s `opencode.json`, add the following server alongside existing entries. Start OpenCode with the installed toolkit on its PATH. Run `opencode mcp list` to check the connection.
+
+```json
+{"mcp": {"stillloom": {"type": "local", "command": ["stillloom-video-mcp"], "enabled": true}}}
+```
+
 ## Exposed MCP Tools
 
 All tools call the same local Python functions as `stillloom-video` and operate strictly on local paths.
@@ -157,3 +165,5 @@ Use `guide` to read a format, then pass your complete JSON object to `save_docum
 For design feedback, render a PNG at the timestamp where the viewer should understand the shot. When using a client that can receive images over MCP, `frame` returns a rendered screen-demo frame inline and `storyboard` returns an overview from any finished movie.
 
 Use `compose_frame(project, at)` for an inline PNG from the general JSON compositor. It samples the same clock and callback as `compose`.
+
+For several delivery sizes, call `profiles`, then `deliver` on a finished master. Pass the optional `sources` mapping to use a separately directed movie for selected destinations. The `adapt` tool produces editable layer layouts and `safe_area` returns the inspected frame as an inline PNG. [Social delivery guide](social.md)

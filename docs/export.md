@@ -2,6 +2,8 @@
 
 Convert a rendered movie or raw recording into web and launch delivery assets from one local command. The output format is inferred from the destination file extension.
 
+For destination-specific dimensions, crop placement, portrait art direction and batch exports, use the [social delivery guide](social.md).
+
 ## CLI usage
 
 ```sh

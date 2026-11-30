@@ -1,0 +1,7 @@
+{
+  "halo": {"x": 510, "y": 730, "width": 670, "height": 670, "scale": 1, "strokeWidth": 3},
+  "orbit": {"x": 510, "y": 730, "width": 670, "height": 200, "scale": 1, "strokeWidth": 5},
+  "core": {"x": 510, "y": 730, "width": 154, "height": 154},
+  "headline": {"x": 115, "y": 1210, "scale": 1, "fontSize": 112},
+  "caption": {"x": 120, "y": 1375, "scale": 1, "fontSize": 39}
+}

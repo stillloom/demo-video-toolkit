@@ -9,6 +9,7 @@ from pathlib import Path
 
 import cv2
 
+from .profiles import PROFILES
 from .media import probe, render
 from .storyboard import storyboard
 from .project import load_project, source_plate, validate_duration
@@ -17,7 +18,7 @@ from .project import load_project, source_plate, validate_duration
 def parser():
     cli = argparse.ArgumentParser(
         prog="stillloom-video",
-        description="Render a local screen recording with a JSON timeline. Results are JSON.",
+        description="Create, edit, inspect and deliver local video. Results are JSON.",
     )
     from importlib.metadata import version
     cli.add_argument("--version", action="version", version=version("stillloom-video"))
@@ -60,6 +61,31 @@ def parser():
     delivery.add_argument("source", type=Path)
     delivery.add_argument("--width", type=int)
     delivery.add_argument("--fps", type=int)
+    delivery.add_argument("--profile", choices=tuple(PROFILES))
+    delivery.add_argument("--height", type=int)
+    adapt = commands.add_parser("adapt", help="Create an editable composition for another canvas")
+    adapt.add_argument("composition", type=Path)
+    adapt.add_argument("--profile", choices=tuple(PROFILES))
+    adapt.add_argument("--width", type=int)
+    adapt.add_argument("--height", type=int)
+    adapt.add_argument("--overrides", type=Path, help="JSON patches keyed by layer ID")
+    adapt.add_argument("-o", "--output", required=True, type=Path)
+    commands.add_parser("profiles", help="List social and custom delivery canvas options")
+    batch = commands.add_parser("deliver", help="Export a set of social MP4s and a manifest")
+    batch.add_argument("source", type=Path)
+    batch.add_argument("--profiles", dest="targets", nargs="+", choices=tuple(PROFILES))
+    batch.add_argument("--fps", type=int)
+    batch.add_argument("--variant", action="append", default=[], metavar="PROFILE=FILE",
+                       help="Use an independently directed master for this profile (repeatable)")
+    for sub in (delivery, batch):
+        sub.add_argument("--fit", choices=("contain", "cover"), default="contain")
+        sub.add_argument("--focus", nargs=2, type=float, default=(.5, .5), metavar=("X", "Y"))
+        sub.add_argument("--background", default="#101218")
+    safe = commands.add_parser("safe-area", help="Preview a movie or PNG with adjustable title-safe margins")
+    safe.add_argument("source", type=Path)
+    safe.add_argument("--at", type=float, default=0)
+    safe.add_argument("--margins", type=float, nargs=4, default=(.07, .12, .15, .22),
+                      metavar=("LEFT", "TOP", "RIGHT", "BOTTOM"))
     presenter = commands.add_parser("presenter", help="Place a presenter recording over a finished movie")
     presenter.add_argument("source", type=Path)
     presenter.add_argument("camera", type=Path)
@@ -74,7 +100,9 @@ def parser():
     verify.add_argument("--samples", type=int, default=5)
     variant = commands.add_parser("reframe", help="Create an editable landscape, portrait or square version")
     variant.add_argument("project", type=Path)
-    variant.add_argument("--layout", required=True, choices=("landscape", "portrait", "square"))
+    variant.add_argument("--layout", "--profile", choices=tuple(PROFILES))
+    variant.add_argument("--width", type=int)
+    variant.add_argument("--height", type=int)
     variant.add_argument("--fit", default="focus", choices=("focus", "cover", "contain"),
                          help="focus reserves room for spotlight targets (default)")
     voice = commands.add_parser("narrate", help="Synthesize an offline voice-over WAV from a UTF-8 script")
@@ -151,19 +179,38 @@ def parser():
     launch.add_argument("input", type=Path)
     launch.add_argument("--kind", choices=("scenario", "project", "recording"), default="scenario")
     launch.add_argument("--title", required=True)
-    launch.add_argument("--layout", choices=("landscape", "portrait", "square"), default="landscape")
+    launch.add_argument("--layout", "--profile", choices=tuple(PROFILES), default="landscape")
     player = commands.add_parser("bundle", help="Build a self-hostable player with chapters and captions")
     player.add_argument("source", type=Path)
     player.add_argument("--title", required=True)
     player.add_argument("--chapters", type=Path)
     player.add_argument("--captions", type=Path)
     player.add_argument("--language", default="en")
-    for sub in (capture, desktop, sequence, delivery, presenter, variant, voice, subtitles, speech, player, launch):
+    for sub in (capture, desktop, sequence, delivery, batch, safe, presenter, variant, voice, subtitles, speech, player, launch):
         sub.add_argument("-o", "--output", required=True, type=Path)
     return cli
 
 
 def run(args):
+    if args.command == "adapt":
+        from .artboard import adapt
+        return adapt(args.composition, args.output, args.profile, args.width, args.height, args.overrides)
+    if args.command == "profiles":
+        from .profiles import profiles
+        return profiles()
+    if args.command == "deliver":
+        from .delivery import deliver
+        sources = {}
+        for entry in args.variant:
+            name, separator, file = entry.partition("=")
+            if not separator or not file or name in sources:
+                raise ValueError("each --variant needs one distinct PROFILE=FILE")
+            sources[name] = file
+        return deliver(args.source, args.output, args.targets, fit=args.fit, focus=tuple(args.focus),
+                       background=args.background, fps=args.fps, sources=sources)
+    if args.command == "safe-area":
+        from .safe_area import safe_area
+        return safe_area(args.source, args.output, args.at, tuple(args.margins))
     if args.command == "compare":
         from .compare import compare
         return compare(args.reference, args.movie, args.frame, args.matte)
@@ -227,7 +274,8 @@ def run(args):
         return assemble(args.sequence, args.output)
     if args.command == "export":
         from .export import export_video
-        return export_video(args.source, args.output, args.width, args.fps)
+        return export_video(args.source, args.output, args.width, args.fps, profile=args.profile,
+                            height=args.height, fit=args.fit, focus=tuple(args.focus), background=args.background)
     if args.command == "presenter":
         from .presenter import presenter
         return presenter(args.source, args.camera, args.output, args.corner, args.size, args.shape, args.audio)
@@ -261,7 +309,7 @@ def run(args):
 
     if args.command == "reframe":
         from .layout import reframe
-        return reframe(args.project, args.output, args.layout, args.fit)
+        return reframe(args.project, args.output, args.layout, args.fit, width=args.width, height=args.height)
     project = load_project(args.project)
     if args.command == "check":
         media = probe(project["source"])

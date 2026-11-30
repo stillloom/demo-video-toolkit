@@ -145,6 +145,17 @@ class OverlayValidationTest(unittest.TestCase):
 
 
 class OverlayGraphicsTest(unittest.TestCase):
+    def test_caption_safe_rect_contains_every_changed_pixel(self):
+        base = np.zeros((400, 240, 3), dtype=np.uint8)
+        layers = parse_overlays([{"type": "caption", "start": 0, "end": 2,
+                                  "text": "The confirmation appears below.",
+                                  "safeRect": [.1, .2, .7, .5], "ease": 0}])
+        drawn = draw_canvas(base, layers, 1)
+        y, x = np.where(drawn.any(axis=2))
+        self.assertTrue(len(x))
+        self.assertTrue((x >= 24).all() and (x < 192).all())
+        self.assertTrue((y >= 80).all() and (y < 280).all())
+
     def setUp(self):
         self.base = np.full((360, 640, 3), 230, dtype=np.uint8)
 

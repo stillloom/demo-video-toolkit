@@ -272,6 +272,23 @@ def create_server() -> Any:
     from .narration import narrate
     from .player import bundle
     from .doctor import doctor
+    from .profiles import profiles
+    from .delivery import deliver
+    @server.tool(description="Adapt an editable layered composition to a delivery profile with optional layer-specific overrides.")
+    def adapt(composition: Path, output: Path, profile: str | None = None, width: int | None = None,
+              height: int | None = None, overrides: Path | None = None) -> dict:
+        from .artboard import adapt as adapt_layers
+        return adapt_layers(composition, output, profile, width, height, overrides)
+    server.add_tool(profiles)
+    server.add_tool(deliver)
+    @server.tool(structured_output=False, description="Inspect title-safe layout with editable left, top, right and bottom margins.")
+    def safe_area(source: Path, at: float = 0, margins: tuple[float, float, float, float] = (.07, .12, .15, .22)) -> list[Any]:
+        from .safe_area import safe_area as inspect_margins
+        with tempfile.TemporaryDirectory(prefix="stillloom-guides-") as folder:
+            png = Path(folder) / "review.png"
+            result = inspect_margins(source, png, at, margins)
+            result.pop("output", None)
+            return [TextContent(type="text", text=json.dumps(result)), Image(data=png.read_bytes(), format="png")]
     from .export import export_video
     from .presenter import presenter
     from .subtitles import import_subtitles, transcribe

@@ -74,6 +74,7 @@ _CAPTION_KEYS = frozenset(
         "ease",
         "text",
         "position",
+        "safeRect",
         "size",
         "color",
         "background",
@@ -378,6 +379,7 @@ def _parse_overlay_entry(raw: Any, idx: int) -> dict[str, Any]:
             "ease": ease,
             "text": text,
             "position": position,
+            **({"safeRect": _parse_rect(obj["safeRect"], f"{name}.safeRect")} if "safeRect" in obj else {}),
             "size": size,
             "color": color,
             "background": background,
@@ -1627,6 +1629,10 @@ def _draw_caption(canvas: np.ndarray, ov: dict[str, Any], time: float) -> None:
 
     h, w = canvas.shape[:2]
     min_dim = float(min(w, h))
+    if "safeRect" in ov:
+        left, top, right, bottom = _rect_to_pixel_bounds(ov["safeRect"], w, h)
+        canvas = canvas[top:bottom, left:right]
+        h, w = canvas.shape[:2]
     target_size = max(10.0, ov["size"] * min_dim)
     margin_x = max(4, int(round(w * 0.04)))
     margin_y = max(4, int(round(h * 0.065)))

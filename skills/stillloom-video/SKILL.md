@@ -134,3 +134,5 @@ Copy or symlink `skills/stillloom-video` into your agent's skills directory:
 - Project-local (Claude Code): `.claude/skills/stillloom-video/`
 - User-global (Claude Code): `~/.claude/skills/stillloom-video/`
 - Cross-agent standard path: `~/.agents/skills/stillloom-video/`
+
+For a multiformat brief, use `profiles` to find exact canvases. Use `reframe` for editable screen-demo shots, `adapt` for layered compositions (supply layer-ID overrides when the story changes position), and `deliver` for a batch from a finished master. Inspect a reveal or caption using `safe-area` before handing over the files. Read `guide social` for examples.
