@@ -1,0 +1,25 @@
+stillloom_video/storyboard.py
+  s_e22392deba8098::t_ad0740832aa909 1-65
+README.md
+  s_e22392deba8098::t_ad0740832aa909 29,35
+tests/test_render.py
+  s_e22392deba8098::t_ad0740832aa909 65-78
+stillloom_video/cli.py
+  s_e22392deba8098::t_ad0740832aa909 13,25-28,48-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.2",
+  "base_commit_sha": "5a2010742eda1e5133f3d7b79c79ee577a47162e",
+  "prompts": {},
+  "sessions": {
+    "s_e22392deba8098": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ac7-f0a4-7591-a4aa-c5360c0fbc3a",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "sanskar <sanskarfc@gmail.com>"
+    }
+  }
+}
