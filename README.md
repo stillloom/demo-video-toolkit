@@ -99,7 +99,7 @@ stillloom-video bundle examples/settings-demo.mp4 --title "Weekly summary" \
   --chapters examples/chapters.json -o player
 ```
 
-Serve the `player` directory on any static web host. Pass a WebVTT file with `--captions subtitles.vtt --language en` for selectable captions. For a single MP4 with a switchable text track, use [embed-captions](docs/subtitles.md#deliver-one-mp4-with-switchable-captions). Chapter timestamps are relative to the finished movie.
+Serve the `player` directory on any static web host. Pass a WebVTT file with `--captions subtitles.vtt --language en` for selectable captions. For a single MP4 with a switchable text track, use [embed-captions](docs/subtitles.md#deliver-one-mp4-with-switchable-captions). Use the same chapter list to [embed seekable chapters in an MP4](docs/export.md#embed-seekable-chapters). Chapter timestamps are relative to the finished movie.
 
 ## Render the example
 

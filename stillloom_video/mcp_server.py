@@ -334,10 +334,11 @@ def create_server() -> Any:
             result = inspect_margins(source, png, at, margins)
             result.pop("output", None)
             return [TextContent(type="text", text=json.dumps(result)), Image(data=png.read_bytes(), format="png")]
-    from .export import embed_captions, export_video
+    from .export import embed_captions, embed_chapters, export_video
     from .presenter import presenter
     from .subtitles import import_subtitles, select_cues, transcribe
     from .sync import sync_cameras
+    server.add_tool(embed_chapters, description="Embed an editable chapter list as native MP4 chapter markers.")
     server.add_tool(embed_captions, description="Package a movie with a switchable caption track for MP4 delivery.")
     server.add_tool(export_video, description="Encode a movie for delivery as MP4, WebM, GIF, animated WebP, or PNG.")
     server.add_tool(presenter, description="Composite a separate presenter video over the screen with optional audio ducking.")

@@ -24,6 +24,7 @@ _BUILTINS = {
     "track-target": "tracking.track_target",
     "transcribe": "subtitles.transcribe", "import-subtitles": "subtitles.import_subtitles",
     "embed-captions": "export.embed_captions",
+    "embed-chapters": "export.embed_chapters",
     "select-cues": "subtitles.select_cues", "sync-cameras": "sync.sync_cameras",
     "safe-area": "safe_area.safe_area", "storyboard": "storyboard.storyboard", "export": "export.export_video",
     "deliver": "delivery.deliver", "bundle": "player.bundle",
