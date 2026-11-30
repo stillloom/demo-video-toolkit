@@ -21,8 +21,6 @@ def _make_video(
     *,
     video_filter: str,
     audio_filter: str | None = None,
-    size: str = "320x180",
-    fps: int = 30,
     duration: float = 1.0,
 ) -> Path:
     cmd = ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "lavfi", "-i", video_filter]
@@ -541,6 +539,35 @@ class PresenterTest(unittest.TestCase):
         self.assertTrue(payload["has_audio"])
         self.assertTrue(payload["audio_ducked"])
         self.assertTrue(out.exists())
+
+    def test_portrait_clamping_and_same_file_input(self):
+        # Portrait 180x320 source + widescreen 320x180 camera with large size=0.8 in rect mode
+        src = _make_video(
+            self.root / "portrait.mp4",
+            video_filter="color=c=#e01010:s=180x320:r=15:d=0.4",
+            duration=0.4,
+        )
+        cam = _make_video(
+            self.root / "wide.mp4",
+            video_filter="color=c=#10e010:s=320x180:r=15:d=0.4",
+            duration=0.4,
+        )
+        out = self.root / "clamped.mp4"
+        info = presenter(src, cam, out, corner="bottom-right", size=0.8, shape="rect", margin=0.05)
+        x, y, w, h = info["rect"]
+        m = info["margin"]
+        self.assertGreaterEqual(x, m)
+        self.assertGreaterEqual(y, m)
+        self.assertLessEqual(x + w, 180 - m)
+        self.assertLessEqual(y + h, 320 - m)
+        self.assertAlmostEqual(w / h, 16 / 9, delta=0.15)
+
+        # Using the same file for both source and camera is allowed (as long as output is distinct)
+        out_same = self.root / "same.mp4"
+        info_same = presenter(src, src, out_same, corner="top-right", size=0.25, shape="circle")
+        self.assertTrue(out_same.exists())
+        self.assertEqual(info_same["width"], 180)
+        self.assertEqual(info_same["height"], 320)
 
 
 if __name__ == "__main__":

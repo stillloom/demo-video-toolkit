@@ -19,8 +19,14 @@ import subprocess
 import tempfile
 from typing import Any
 
-from .media import render
-from .project import load_project, validate_duration
+from .media import (
+    render, _display_dimensions, _duration_from_ts, _duration_from_tags,
+    _parse_float, _parse_fraction, _parse_positive_float,
+)
+from .project import (
+    load_project, validate_duration, _type_name, _reject_nonfinite, _reject_duplicate_keys,
+    _require_dict, _require_int, _require_range, _parse_dimension,
+)
 
 SCHEMA_VERSION = 1
 
@@ -88,42 +94,6 @@ class _AudioMediaInfo:
     channels: int | None
 
 
-def _type_name(value: Any) -> str:
-    if value is None:
-        return "null"
-    return type(value).__name__
-
-
-def _reject_nonfinite(token: str) -> Any:
-    raise ValueError(f"non-finite JSON number {token!r} is not allowed")
-
-
-def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    obj: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in obj:
-            raise ValueError(f"duplicate JSON key {key!r}")
-        obj[key] = value
-    return obj
-
-
-def _require_dict(value: Any, name: str, allowed: frozenset[str]) -> dict[str, Any]:
-    if not isinstance(value, dict):
-        raise ValueError(f"{name} must be a JSON object, got {_type_name(value)}")
-    unknown = sorted(set(value) - allowed)
-    if unknown:
-        keys = ", ".join(repr(k) for k in unknown)
-        expected = ", ".join(sorted(allowed))
-        raise ValueError(f"unknown key(s) in {name}: {keys} (allowed: {expected})")
-    return value
-
-
-def _require_int(value: Any, name: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int):
-        raise ValueError(f"{name} must be an integer, got {_type_name(value)}")
-    return value
-
-
 def _require_bool(value: Any, name: str) -> bool:
     if not isinstance(value, bool):
         raise ValueError(f"{name} must be a boolean, got {_type_name(value)}")
@@ -140,40 +110,6 @@ def _require_number(value: Any, name: str) -> float:
     if not math.isfinite(number):
         raise ValueError(f"{name} must be a finite number, got {value!r}")
     return 0.0 if number == 0.0 else number
-
-
-def _require_range(
-    value: Any,
-    name: str,
-    *,
-    lo: float | None = None,
-    hi: float | None = None,
-    lo_inclusive: bool = True,
-    hi_inclusive: bool = True,
-) -> float:
-    number = _require_number(value, name)
-    if lo is not None:
-        if lo_inclusive and number < lo:
-            raise ValueError(f"{name} must be >= {lo:g}, got {number:g}")
-        if not lo_inclusive and number <= lo:
-            raise ValueError(f"{name} must be > {lo:g}, got {number:g}")
-    if hi is not None:
-        if hi_inclusive and number > hi:
-            raise ValueError(f"{name} must be <= {hi:g}, got {number:g}")
-        if not hi_inclusive and number >= hi:
-            raise ValueError(f"{name} must be < {hi:g}, got {number:g}")
-    return number
-
-
-def _parse_dimension(raw: Any, name: str) -> int:
-    dim = _require_int(raw, name)
-    if dim < MIN_DIMENSION or dim > MAX_DIMENSION:
-        raise ValueError(
-            f"{name} must be between {MIN_DIMENSION} and {MAX_DIMENSION}, got {dim}"
-        )
-    if dim % 2 != 0:
-        raise ValueError(f"{name} must be even, got {dim}")
-    return dim
 
 
 def _parse_fit(raw: Any, name: str) -> str:
@@ -492,134 +428,6 @@ def _run_ffprobe(args: list[str], source: str) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise RuntimeError(f"ffprobe returned unexpected output for {source}")
     return payload
-
-
-def _parse_fraction(value: Any, sep: str) -> tuple[int, int] | None:
-    if not isinstance(value, str) or sep not in value:
-        return None
-    left, right = value.split(sep, 1)
-    try:
-        num = int(left.strip())
-        den = int(right.strip())
-    except ValueError:
-        return None
-    if num <= 0 or den <= 0:
-        return None
-    return num, den
-
-
-def _parse_float(value: Any) -> float | None:
-    if value is None or isinstance(value, bool):
-        return None
-    try:
-        num = float(value)
-    except (TypeError, ValueError):
-        return None
-    if not math.isfinite(num):
-        return None
-    return num
-
-
-def _parse_positive_float(value: Any) -> float | None:
-    num = _parse_float(value)
-    if num is None or num <= 0.0:
-        return None
-    return num
-
-
-def _parse_hms_duration(value: Any) -> float | None:
-    if not isinstance(value, str):
-        return _parse_positive_float(value)
-    text = value.strip()
-    match = _HMS_RE.match(text)
-    if match:
-        total = (
-            int(match.group("h")) * 3600.0
-            + int(match.group("m")) * 60.0
-            + float(match.group("s"))
-        )
-        return total if math.isfinite(total) and total > 0.0 else None
-    return _parse_positive_float(text)
-
-
-def _parse_rotation(stream: dict[str, Any]) -> float:
-    for item in stream.get("side_data_list") or ():
-        if isinstance(item, dict) and "rotation" in item:
-            rot = _parse_float(item["rotation"])
-            if rot is not None:
-                return rot
-    tags = stream.get("tags")
-    if isinstance(tags, dict):
-        for key, value in tags.items():
-            if isinstance(key, str) and key.lower() == "rotate":
-                rot = _parse_float(value)
-                if rot is not None:
-                    return rot
-    return 0.0
-
-
-def _display_dimensions(stream: dict[str, Any], source: str) -> tuple[int, int]:
-    try:
-        raw_w = int(stream["width"])
-        raw_h = int(stream["height"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise ValueError(f"missing video dimensions in {source}") from exc
-
-    if raw_w <= 0 or raw_h <= 0:
-        raise ValueError(f"invalid video dimensions {raw_w}x{raw_h} in {source}")
-
-    sar = _parse_fraction(stream.get("sample_aspect_ratio"), ":") or (1, 1)
-    rotation = _parse_rotation(stream)
-    transposed = abs((abs(rotation) % 180.0) - 90.0) < 1.0
-
-    if transposed:
-        w, h = raw_h, raw_w
-        sar_num, sar_den = sar[1], sar[0]
-    else:
-        w, h = raw_w, raw_h
-        sar_num, sar_den = sar
-
-    if sar_num > sar_den:
-        disp_w = max(1, int(round(w * sar_num / sar_den)))
-        disp_h = h
-    elif sar_num < sar_den:
-        disp_w = w
-        disp_h = max(1, int(round(h * sar_den / sar_num)))
-    else:
-        disp_w, disp_h = w, h
-
-    return disp_w, disp_h
-
-
-def _duration_from_ts(stream: dict[str, Any]) -> float | None:
-    dur_ts = stream.get("duration_ts")
-    if isinstance(dur_ts, bool) or dur_ts is None:
-        return None
-    try:
-        ts_val = int(dur_ts)
-    except (TypeError, ValueError):
-        return None
-    if ts_val <= 0:
-        return None
-    tb = _parse_fraction(stream.get("time_base"), "/")
-    if tb is None:
-        return None
-    dur = ts_val * tb[0] / tb[1]
-    return dur if math.isfinite(dur) and dur > 0.0 else None
-
-
-def _duration_from_tags(stream: dict[str, Any]) -> float | None:
-    tags = stream.get("tags")
-    if not isinstance(tags, dict):
-        return None
-    for key, value in tags.items():
-        if isinstance(key, str):
-            low = key.lower()
-            if low == "duration" or low.startswith("duration-"):
-                dur = _parse_hms_duration(value)
-                if dur is not None:
-                    return dur
-    return None
 
 
 def _duration_from_packets(

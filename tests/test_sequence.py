@@ -597,7 +597,10 @@ class SequenceTest(unittest.TestCase):
             {
                 "version": 1,
                 "audio": {"narration": {"source": "vo.wav"}},
-                "scenes": [{"name": "a", "project": "proj.json"}],
+                "scenes": [
+                    {"name": "a", "project": "proj.json"},
+                    {"name": "b", "file": "silent.mp4"},
+                ],
             },
             "good.json",
         )

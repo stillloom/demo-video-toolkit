@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "url": "../research/fixture/settings.html",
+  "viewport": {
+    "width": 960,
+    "height": 540
+  },
+  "fps": 30,
+  "timeout": 10,
+  "leadIn": 1.0,
+  "tail": 0.5,
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "padding": 0.085,
+    "radius": 18,
+    "background": ["#233755", "#82b7ac"]
+  },
+  "flyIn": {
+    "start": 0,
+    "duration": 0.85,
+    "from": "left",
+    "tilt": 27
+  },
+  "steps": [
+    {
+      "action": "click",
+      "selector": "role=button[name='Enable summary']",
+      "hold": 0.2,
+      "zoom": {
+        "scale": 1.65,
+        "ease": 0.3,
+        "lead": 0.15,
+        "duration": 1.5
+      }
+    },
+    {
+      "action": "result",
+      "selector": "text=Weekly summary enabled",
+      "duration": 2.2,
+      "padding": 0.015,
+      "zoom": {
+        "scale": 1.4,
+        "ease": 0.4
+      },
+      "spotlight": {
+        "dim": 0.6,
+        "feather": 0.015,
+        "ease": 0.25
+      }
+    }
+  ]
+}
